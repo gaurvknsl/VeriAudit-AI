@@ -11,6 +11,7 @@ dotenv.config();
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+// --- REMOVED TYPES HERE ---
 async function waitForDocumentIndexing(client, documentId, maxAttempts = 60) {
   console.error(`⏳ Waiting for document ${documentId} to be indexed...`);
 
@@ -18,26 +19,25 @@ async function waitForDocumentIndexing(client, documentId, maxAttempts = 60) {
     try {
       const doc = await client.getDocumentStatus(documentId);
       const status = doc.status || doc.processing_status;
-      console.error(`   Attempt ${attempt}: Status = ${status}`);
-
+      
       if (status === 'indexed' || status === 'completed') {
-        console.error(`✅ Document indexed successfully`);
+        console.error(`✅ Document ${documentId} indexed successfully`);
         return true;
       }
 
       if (status === 'failed') {
-        throw new Error(`Document indexing failed`);
+        throw new Error(`Document indexing failed for ${documentId}`);
       }
 
-      await sleep(2000);
+      await sleep(1000);
     } catch (error) {
-      console.error(`   Error: ${error.message}`);
+      console.error(`   Attempt ${attempt} Error: ${error.message}`);
       if (attempt === maxAttempts) throw error;
-      await sleep(2000);
+      await sleep(1000);
     }
   }
 
-  throw new Error(`Document indexing timeout`);
+  throw new Error(`Timeout waiting for document ${documentId}`);
 }
 
 async function main() {
@@ -49,60 +49,48 @@ async function main() {
     }
 
     const [salarySlipPath, bankStatementPath] = args;
-    console.error(`\n🚀 VeriAudit Intelligence Starting...`);
-    console.error(`📄 Salary Slip: ${salarySlipPath}`);
-    console.error(`🏦 Bank Statement: ${bankStatementPath}`);
-
     const apiKey = process.env.BACKBOARD_API_KEY;
+
     if (!apiKey) {
-      console.error('❌ Error: BACKBOARD_API_KEY not found in .env');
+      console.error('❌ FATAL: BACKBOARD_API_KEY is missing in .env file');
       process.exit(1);
     }
 
-    console.error('\n🔧 Initializing Backboard client...');
-    const client = new BackboardClient({ apiKey });
+    console.error(`\n🚀 VeriAudit Intelligence Starting...`);
 
-    console.error('🤖 Creating AI assistant...');
+    // --- REMOVED TYPES HERE ---
+    const client = new BackboardClient({ apikey: apiKey });
+
+    console.error('🤖 Initializing VeriAudit Forensic Bot...');
     const assistant = await client.createAssistant({
-      name: 'VeriAudit Financial Forensic Analyzer',
+      name: 'VeriAudit Forensic Analyzer',
       system_prompt: SYSTEM_PROMPT
     });
-    console.error(`✅ Assistant created: ${assistant.assistantId}`);
+    console.error(`✅ Assistant Ready: ${assistant.assistantId}`);
 
-    console.error('\n📤 Uploading salary slip...');
-    const salaryDoc = await client.uploadDocumentToAssistant(
-      assistant.assistantId,
-      salarySlipPath
-    );
-    console.error(`✅ Uploaded: ${salaryDoc.documentId}`);
+    console.error('\n📤 Ingesting Salary Slip...');
+    const salaryDoc = await client.uploadDocumentToAssistant(assistant.assistantId, salarySlipPath);
+    
+    console.error('📤 Ingesting Bank Statement...');
+    const bankDoc = await client.uploadDocumentToAssistant(assistant.assistantId, bankStatementPath);
 
-    console.error('📤 Uploading bank statement...');
-    const bankDoc = await client.uploadDocumentToAssistant(
-      assistant.assistantId,
-      bankStatementPath
-    );
-    console.error(`✅ Uploaded: ${bankDoc.documentId}`);
-
-    console.error('\n⏳ Waiting for document indexing...');
+    console.error('\n⏳ Processing unstructured data (OCR & Layout Analysis)...');
     await Promise.all([
       waitForDocumentIndexing(client, salaryDoc.documentId),
       waitForDocumentIndexing(client, bankDoc.documentId)
     ]);
-    console.error('✅ All documents indexed\n');
 
-    console.error('💬 Creating analysis thread...');
+    console.error('\n🔍 Running Cross-Document Validation...');
     const thread = await client.createThread(assistant.assistantId);
-    console.error(`✅ Thread created: ${thread.threadId}`);
-
-    console.error('🔍 Running AI analysis...');
+    
     const response = await client.addMessage(thread.threadId, {
       content: CROSS_CHECK_PROMPT,
+      memory: 'Auto',
       stream: false
     });
 
-    console.error('✅ Analysis complete!\n');
+    console.error('✅ Analysis Complete. Generating JSON...');
 
-    // Output the result with markers for Python to parse
     console.log('---JSON_START---');
     console.log(response.content);
     console.log('---JSON_END---');
@@ -110,17 +98,17 @@ async function main() {
     process.exit(0);
 
   } catch (error) {
-    console.error('\n❌ FATAL ERROR:', error.message);
-    console.error('Stack:', error.stack);
-
+    console.error('\n❌ CRITICAL FAILURE:', error.message);
+    
     console.log('---JSON_START---');
     console.log(JSON.stringify({
-      error: true,
-      message: error.message,
-      stack: error.stack
-    }, null, 2));
+      audit_result: {
+        is_match: false,
+        risk_level: "HIGH",
+        reason: `System Error: ${error.message}`
+      }
+    }));
     console.log('---JSON_END---');
-
     process.exit(1);
   }
 }
