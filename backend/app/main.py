@@ -1,7 +1,10 @@
 from fastapi import FastAPI
+from api.endpoints import router
 
-app = FastAPI(title="VeriAudit AI Backend")
+app = FastAPI(title="Financial Document Intelligence Engine")
+
+app.include_router(router)
 
 @app.get("/")
-def root():
+def health():
     return {"status": "Backend running"}
