@@ -23,6 +23,39 @@ venv/
 # Data
 data/
 
+# Local uploads and test outputs
+temp_uploads/
+test_results/
+
+# Python tooling caches and coverage
+.pytest_cache/
+.mypy_cache/
+.cache/
+.coverage
+
+# Packaging
+*.egg-info/
+pip-wheel-metadata/
+
+# Python version manager
+.python-version
+
+# Test files and artifacts
+tests/
+test_*.py
+*_test.py
+test-results/
+test_*/
+
+# Document formats to ignore (pdf and Excel)
+*.pdf
+*.PDF
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+
+
 # OS files
 .DS_Store
 Thumbs.db

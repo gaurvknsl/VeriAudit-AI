@@ -1,0 +1,159 @@
+import pandas as pd
+import logging
+import os
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+def clean_amount(val):
+    """Safely converts currency strings (e.g. "12,000.00") to float."""
+    if pd.isna(val) or val == "" or str(val).strip() == "":
+        return 0.0
+    try:
+        # Remove quotes, commas, and spaces
+        clean_str = str(val).replace(",", "").replace(" ", "").replace('"', '').replace("'", "")
+        return float(clean_str)
+    except:
+        return 0.0
+
+def parse_structured_file(file_path: str):
+    logger.info(f"📂 Parsing Structured File: {os.path.basename(file_path)}")
+    
+    try:
+        # 1. Read the file (Handle Excel vs CSV)
+        if file_path.endswith(".csv"):
+            # Try reading with default settings
+            df = pd.read_csv(file_path)
+        else:
+            df = pd.read_excel(file_path)
+
+        # 2. Smart Header Detection (Scans first 50 rows)
+        header_row_idx = -1
+        
+        # We convert the dataframe to a list of strings to search easier
+        for i, row in df.head(50).iterrows():
+            # Convert entire row to a single lowercase string
+            row_str = " ".join([str(x) for x in row.values]).lower()
+            
+            # CHECK 1: Must have "date"
+            has_date = "date" in row_str or "txn" in row_str or "tran" in row_str
+            
+            # CHECK 2: Must have description-like column
+            has_desc = "particulars" in row_str or "description" in row_str or "details" in row_str or "narration" in row_str
+            
+            if has_date and has_desc:
+                header_row_idx = i
+                logger.info(f"✅ Found Header at Row {i}")
+                break
+        
+        if header_row_idx == -1:
+            # Fallback: Maybe it has no header and starts at row 0?
+            logger.warning("⚠️ No explicit header found. Assuming Row 0.")
+            header_row_idx = -1 # Which means 0 in the reload logic below logic
+        
+        # Reload file with correct header
+        if header_row_idx != -1:
+            if file_path.endswith(".csv"):
+                df = pd.read_csv(file_path, header=header_row_idx+1)
+            else:
+                df = pd.read_excel(file_path, header=header_row_idx+1)
+
+        # 3. Normalize Column Names
+        df.columns = [str(c).strip().lower() for c in df.columns]
+        
+        # 4. Map Columns
+        col_map = {
+            "date": ["tran date", "txn date", "value date", "date", "transaction date", "txndate"],
+            "desc": ["particulars", "description", "narration", "transaction details", "txn details"],
+            "debit": ["debit", "withdrawal", "withdrawals", "dr", "dr amount"],
+            "credit": ["credit", "deposit", "deposits", "cr", "cr amount"],
+            "balance": ["balance", "closing balance", "bal"]
+        }
+
+        found_cols = {}
+        for key, candidates in col_map.items():
+            for c in candidates:
+                if c in df.columns:
+                    found_cols[key] = c
+                    break
+
+        # Validation
+        if "date" not in found_cols or "desc" not in found_cols:
+            logger.error(f"❌ Missing Columns. Found: {df.columns.tolist()}")
+            return {"error": f"Invalid format. Found columns: {df.columns.tolist()}"}
+
+        # 5. Extract Data
+        line_items = []
+        total_credits = 0.0
+        
+        for idx, row in df.iterrows():
+            # SKIP empty dates (Crucial for Account 9/4)
+            if pd.isna(row[found_cols["date"]]): 
+                continue
+
+            desc = str(row[found_cols["desc"]])
+            
+            # SKIP "Opening Balance" rows
+            if "opening" in desc.lower() and "balance" in desc.lower():
+                continue
+
+            # Amount Logic
+            amount = 0.0
+            txn_type = "OTHER"
+            
+            debit_val = 0.0
+            credit_val = 0.0
+
+            if "debit" in found_cols: debit_val = clean_amount(row[found_cols["debit"]])
+            if "credit" in found_cols: credit_val = clean_amount(row[found_cols["credit"]])
+
+            if credit_val > 0:
+                amount = credit_val
+                txn_type = "CREDIT"
+                total_credits += amount
+            elif debit_val > 0:
+                amount = debit_val
+                txn_type = "DEBIT"
+            
+            # Category Logic
+            category = "OTHER"
+            desc_lower = desc.lower()
+            
+            if any(x in desc_lower for x in ["salary", "bonus", "bulk posting", "infosys", "globeop"]): 
+                category = "SALARY"
+            elif any(x in desc_lower for x in ["wines", "bar", "liquor", "tasmac", "theka"]): 
+                category = "ALCOHOL"
+            elif any(x in desc_lower for x in ["dream11", "rummy", "bet", "casino", "poker"]): 
+                category = "GAMBLING"
+            elif "rent" in desc_lower: category = "RENT"
+            elif "emi" in desc_lower: category = "EMI"
+            elif any(x in desc_lower for x in ["swiggy", "zomato", "hotel", "food"]): category = "FOOD"
+
+            line_items.append({
+                "date": str(row[found_cols["date"]]),
+                "description": desc,
+                "amount": amount,
+                "type": txn_type,
+                "category": category
+            })
+
+        logger.info(f"✅ Extracted {len(line_items)} transactions.")
+
+        return {
+            "document_type": "BANK_STATEMENT",
+            "metadata": {
+                "entity_name": "CSV Upload",
+                "entity_id": None,
+                "date": "Extracted"
+            },
+            "financials": {
+                "currency": "INR",
+                "total_amount": clean_amount(df.iloc[-1][found_cols["balance"]]) if "balance" in found_cols else 0.0
+            },
+            "line_items": line_items
+        }
+
+    except Exception as e:
+        logger.error(f"❌ Crash on file {file_path}: {str(e)}")
+        return {"error": f"Parser Error: {str(e)}"}
