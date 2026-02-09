@@ -1,70 +1,108 @@
 import Link from "next/link"
 
 export default function LandingPage() {
-  return (
-    <main className="relative min-h-screen overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#2b0f3f,transparent_55%),radial-gradient(circle_at_80%_20%,#0d2b3f,transparent_45%),linear-gradient(180deg,#05030a,transparent_70%)]" />
-      <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_20%_80%,rgba(255,255,255,0.12),transparent_40%)]" />
+  const stats = [
+    { label: "Documents Ingested", value: "2.3M+" },
+    { label: "Entity Accuracy", value: "99.2%" },
+    { label: "Avg Insight Latency", value: "< 200ms" },
+    { label: "Fraud Flags Resolved", value: "84K+" },
+  ]
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-10">
-        <header className="flex items-center justify-between">
+  const pillars = [
+    {
+      title: "Evidence-First Analysis",
+      description:
+        "Cross-verifies salary, bank, tax, and identity records before issuing risk signals.",
+    },
+    {
+      title: "Auditor-Friendly Output",
+      description:
+        "Delivers clean reports with traceable reasoning so teams can make fast, defensible decisions.",
+    },
+    {
+      title: "Fintech-Grade Reliability",
+      description:
+        "Built for high-volume lending workflows with consistent review standards and governance.",
+    },
+  ]
+
+  return (
+    <main className="min-h-screen bg-[#e8edf7] px-4 py-8 text-[#1b2644] sm:px-6 lg:px-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#d6dff3] bg-white p-5 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="h-2.5 w-2.5 rounded-full bg-primary" />
-            <span className="text-xs font-mono uppercase tracking-[0.35em] text-muted-foreground">
+            <div className="h-2.5 w-2.5 rounded-full bg-[#2555e9]" />
+            <span className="text-xs font-semibold uppercase tracking-[0.35em] text-[#5673b6]">
               VeriAudit
             </span>
           </div>
-          <nav className="flex items-center gap-4 text-xs text-muted-foreground">
-            <Link href="/home" className="hover:text-foreground transition-colors">
+          <nav className="flex items-center gap-2 text-xs font-semibold text-[#5673b6]">
+            <Link
+              href="/home"
+              className="rounded-full border border-[#cfdbf6] bg-[#f3f7ff] px-4 py-2 transition hover:bg-[#e8efff]"
+            >
               Workbench
             </Link>
-            <Link href="/auth" className="hover:text-foreground transition-colors">
+            <Link
+              href="/auth"
+              className="rounded-full bg-[#2555e9] px-4 py-2 text-white transition hover:bg-[#1f49cc]"
+            >
               Sign In
             </Link>
           </nav>
         </header>
 
-        <section className="flex flex-1 flex-col items-center justify-center text-center">
-          <p className="text-xs font-mono uppercase tracking-[0.4em] text-muted-foreground">
-            Forensic Document Intelligence
-          </p>
-          <h1 className="mt-6 text-6xl font-bold leading-none tracking-tight text-foreground sm:text-8xl">
-            VeriAudit AI
-          </h1>
-          <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-            A clean, decisive AI that reads messy financial evidence and turns it
-            into trustworthy signals.
-          </p>
-
-          <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-            <Link
-              href="/home"
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Enter Workbench
-            </Link>
-            <Link
-              href="/auth"
-              className="rounded-full border border-border/60 bg-card/40 px-6 py-3 text-sm text-foreground transition-colors hover:border-primary/40"
-            >
-              View Access Portal
-            </Link>
-          </div>
+        <section>
+          <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5673b6]">
+              Forensic Document Intelligence
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#1b2644] sm:text-5xl">
+              Trustworthy Credit Decisions, Backed by Verifiable Evidence
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm text-[#5a6d9d] sm:text-base">
+              VeriAudit analyzes fragmented financial records and converts them into structured,
+              auditor-readable risk reports for lenders.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/home"
+                className="rounded-xl bg-[#2555e9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1f49cc]"
+              >
+                Enter Workbench
+              </Link>
+              <Link
+                href="/auth"
+                className="rounded-xl border border-[#cfdbf6] bg-[#f3f7ff] px-5 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#e8efff]"
+              >
+                View Access Portal
+              </Link>
+            </div>
+          </article>
         </section>
 
-        <section className="grid grid-cols-1 gap-8 border-t border-border/40 pt-8 text-center text-xs text-muted-foreground sm:grid-cols-3 sm:text-left">
-          <div>
-            <p className="text-2xl font-semibold text-foreground">200+</p>
-            <p className="mt-1">Document formats supported</p>
-          </div>
-          <div>
-            <p className="text-2xl font-semibold text-foreground">99.2%</p>
-            <p className="mt-1">Entity extraction accuracy</p>
-          </div>
-          <div>
-            <p className="text-2xl font-semibold text-foreground">&lt;200ms</p>
-            <p className="mt-1">Average insight latency</p>
-          </div>
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {stats.map((item) => (
+            <article
+              key={item.label}
+              className="rounded-2xl border border-[#d6dff3] bg-white p-4 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)]"
+            >
+              <p className="text-2xl font-semibold text-[#1b2644]">{item.value}</p>
+              <p className="mt-1 text-xs text-[#5a6d9d]">{item.label}</p>
+            </article>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {pillars.map((pillar) => (
+            <article
+              key={pillar.title}
+              className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)]"
+            >
+              <h3 className="text-lg font-semibold text-[#1b2644]">{pillar.title}</h3>
+              <p className="mt-3 text-sm text-[#5a6d9d]">{pillar.description}</p>
+            </article>
+          ))}
         </section>
       </div>
     </main>
