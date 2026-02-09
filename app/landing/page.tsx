@@ -53,30 +53,34 @@ export default function LandingPage() {
         </header>
 
         <section>
-          <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5673b6]">
+          <article className="flex min-h-[420px] items-center justify-center rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-10">
+            <div className="mx-auto max-w-4xl text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5673b6]">
               Forensic Document Intelligence
-            </p>
-            <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#1b2644] sm:text-5xl">
-              Trustworthy Credit Decisions, Backed by Verifiable Evidence
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm text-[#5a6d9d] sm:text-base">
-              VeriAudit analyzes fragmented financial records and converts them into structured,
-              auditor-readable risk reports for lenders.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/home"
-                className="rounded-xl bg-[#2555e9] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1f49cc]"
-              >
-                Enter Workbench
-              </Link>
-              <Link
-                href="/auth"
-                className="rounded-xl border border-[#cfdbf6] bg-[#f3f7ff] px-5 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#e8efff]"
-              >
-                View Access Portal
-              </Link>
+              </p>
+              <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight text-[#1b2644] sm:text-6xl">
+                Trustworthy Credit Decisions,
+                <br className="hidden sm:block" />
+                Backed by Verifiable Evidence
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[#5a6d9d] sm:text-lg">
+                VeriAudit analyzes fragmented financial records and converts them into structured,
+                auditor-readable risk reports for lenders.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/home"
+                  className="rounded-xl bg-[#2555e9] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1f49cc]"
+                >
+                  Enter Workbench
+                </Link>
+                <Link
+                  href="/auth"
+                  className="rounded-xl border border-[#cfdbf6] bg-[#f3f7ff] px-6 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#e8efff]"
+                >
+                  View Access Portal
+                </Link>
+              </div>
             </div>
           </article>
         </section>
