@@ -11,11 +11,33 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setError("")
     setSubmitting(true)
-    setTimeout(() => router.push("/auth"), 500)
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ company, name, email, password }),
+      })
+      if (!response.ok) {
+        setError("Registration failed. Check details and retry.")
+        setSubmitting(false)
+        return
+      }
+      router.push("/home")
+    } catch {
+      setError("Unable to register right now. Please try again.")
+      setSubmitting(false)
+    }
+  }
+
+  const handleGoogleSignIn = () => {
+    window.location.href = "/api/auth/google/start?next=%2Fhome"
   }
 
   return (
@@ -57,6 +79,7 @@ export default function RegisterPage() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <button
                 type="button"
+                onClick={handleGoogleSignIn}
                 className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#cfdbf6] bg-[#f7faff] px-4 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#edf3ff]"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -127,6 +150,8 @@ export default function RegisterPage() {
               >
                 {submitting ? "Creating account..." : "Create Account"}
               </button>
+
+              {error && <p className="text-xs text-[#c04343]">{error}</p>}
             </form>
 
             <p className="mt-5 text-xs text-[#5a6d9d]">

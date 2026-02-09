@@ -40,6 +40,11 @@ export default function VeriAuditHomePage() {
     await simulateProcessing("lendee", lendeeName.trim())
   }
 
+  const handleSignOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => null)
+    window.location.href = "/auth"
+  }
+
   return (
     <main className="min-h-screen bg-[#e8edf7] px-4 py-8 text-[#1b2644] sm:px-6 lg:px-10">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -51,12 +56,21 @@ export default function VeriAuditHomePage() {
               Upload evidence or verify by lendee name to generate the same report flow.
             </p>
           </div>
-          <Link
-            href="/dashboard"
-            className="rounded-full border border-[#cfdbf6] bg-[#f3f7ff] px-4 py-2 text-xs font-semibold text-[#2e4f9b] transition hover:bg-[#e9f0ff]"
-          >
-            Dashboard
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="rounded-full border border-[#cfdbf6] bg-[#f3f7ff] px-4 py-2 text-xs font-semibold text-[#2e4f9b] transition hover:bg-[#e9f0ff]"
+            >
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]"
+            >
+              Sign Out
+            </button>
+          </div>
         </header>
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">

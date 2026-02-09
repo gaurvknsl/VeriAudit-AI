@@ -2,18 +2,48 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 export default function AuthPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const nextPath = (() => {
+    const value = searchParams.get("next")
+    if (!value || !value.startsWith("/") || value.startsWith("//")) return "/home"
+    return value
+  })()
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setError("")
     setSubmitting(true)
-    setTimeout(() => router.push("/home"), 450)
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      })
+      if (!response.ok) {
+        setError("Invalid email or password.")
+        setSubmitting(false)
+        return
+      }
+      router.push(nextPath)
+    } catch {
+      setError("Unable to sign in right now. Please try again.")
+      setSubmitting(false)
+    }
+  }
+
+  const handleGoogleSignIn = () => {
+    const url = `/api/auth/google/start?next=${encodeURIComponent(nextPath)}`
+    window.location.href = url
   }
 
   return (
@@ -60,6 +90,7 @@ export default function AuthPage() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <button
                 type="button"
+                onClick={handleGoogleSignIn}
                 className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#cfdbf6] bg-[#f7faff] px-4 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#edf3ff]"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -106,6 +137,8 @@ export default function AuthPage() {
               >
                 {submitting ? "Authenticating..." : "Continue"}
               </button>
+
+              {error && <p className="text-xs text-[#c04343]">{error}</p>}
             </form>
 
             <p className="mt-5 text-xs text-[#5a6d9d]">
