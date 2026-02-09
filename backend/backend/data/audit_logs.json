@@ -1,0 +1,58 @@
+[
+  {
+    "timestamp": "2026-02-09T10:27:38.422187",
+    "doc_id": "cc7d9c9b-b77e-4c6b-8005-475abc1c8743",
+    "filename": "test.txt",
+    "intelligence_output": {
+      "document_type": "unknown",
+      "findings": [],
+      "confidence": 0.99
+    },
+    "rule_validation": {
+      "verdict": "VALID",
+      "reasons": []
+    }
+  },
+  {
+    "timestamp": "2026-02-09T10:29:41.979794",
+    "doc_id": "ecbfc0e8-d108-45dd-be4f-7db75360a8c0",
+    "filename": "test.txt",
+    "intelligence_output": {
+      "document_type": "unknown",
+      "findings": [],
+      "confidence": 0.99
+    },
+    "rule_validation": {
+      "verdict": "VALID",
+      "reasons": []
+    }
+  },
+  {
+    "timestamp": "2026-02-09T10:30:02.078222",
+    "doc_id": "6836e9db-cda1-433a-b3cf-0eab6338020a",
+    "filename": "test.txt",
+    "intelligence_output": {
+      "document_type": "unknown",
+      "findings": [],
+      "confidence": 0.99
+    },
+    "rule_validation": {
+      "verdict": "VALID",
+      "reasons": []
+    }
+  },
+  {
+    "timestamp": "2026-02-09T10:34:44.122356",
+    "doc_id": "f7f6464f-2f9e-4f34-81a2-18cb822ffc12",
+    "filename": "test.txt",
+    "intelligence_output": {
+      "document_type": "unknown",
+      "findings": [],
+      "confidence": 0.99
+    },
+    "rule_validation": {
+      "verdict": "VALID",
+      "reasons": []
+    }
+  }
+]
