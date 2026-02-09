@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
+import { useState, useCallback, useRef, useEffect, memo } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence, useInView, useScroll, useTransform } from "framer-motion"
 import { MagneticButton } from "@/components/magnetic-button"
+import { ReportsPrototype } from "@/components/reports-prototype"
 
 const ParticlesBg = dynamic(
   () => import("@/components/particles-bg").then((mod) => mod.ParticlesBg),
@@ -125,8 +126,8 @@ function CosmicHero({
         className="relative z-10"
         animate={
           imploded
-            ? { scale: 0, opacity: 0, filter: "blur(30px)" }
-            : { scale: dragging ? 1.2 : 1, opacity: 1, filter: "blur(0px)" }
+            ? { scale: 0, opacity: 0, filter: "blur(20px)" }
+            : { scale: dragging ? 1.15 : 1, opacity: 1, filter: "blur(0px)" }
         }
         transition={
           imploded
@@ -135,7 +136,7 @@ function CosmicHero({
         }
       >
         <div className="mesh-orb w-72 h-72 md:w-96 md:h-96 opacity-80 blur-sm" />
-        <div className="absolute inset-0 mesh-orb w-72 h-72 md:w-96 md:h-96 opacity-40 blur-3xl scale-150" />
+        <div className="absolute inset-0 mesh-orb w-72 h-72 md:w-96 md:h-96 opacity-30 blur-2xl scale-150" />
       </motion.div>
 
       {/* Title */}
@@ -198,7 +199,7 @@ function CosmicHero({
 }
 
 /* ───────── WIDGET A: DOCUMENT SCAN ───────── */
-function DocumentScanWidget() {
+const DocumentScanWidget = memo(function DocumentScanWidget() {
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
 
@@ -242,11 +243,10 @@ function DocumentScanWidget() {
           {documentLines.map((line, i) => (
             <div
               key={i}
-              className={`flex items-center gap-3 py-0.5 ${
-                line.highlight
-                  ? "text-electric-purple font-semibold"
-                  : ""
-              }`}
+              className={`flex items-center gap-3 py-0.5 ${line.highlight
+                ? "text-electric-purple font-semibold"
+                : ""
+                }`}
             >
               <span className="text-muted-foreground/20 w-4 text-right select-none text-[9px]">
                 {i + 1}
@@ -263,10 +263,10 @@ function DocumentScanWidget() {
       </div>
     </motion.div>
   )
-}
+})
 
 /* ───────── WIDGET B: EXTRACTION PILLS ───────── */
-function ExtractionWidget() {
+const ExtractionWidget = memo(function ExtractionWidget() {
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
 
@@ -312,10 +312,10 @@ function ExtractionWidget() {
       </div>
     </motion.div>
   )
-}
+})
 
 /* ───────── WIDGET C: THE CONFLICT CRYSTAL ───────── */
-function ConflictCrystal() {
+const ConflictCrystal = memo(function ConflictCrystal() {
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
   const [shattered, setShattered] = useState(false)
@@ -413,10 +413,10 @@ function ConflictCrystal() {
       </div>
     </motion.div>
   )
-}
+})
 
 /* ───────── SECTION 3: THE VERDICT ───────── */
-function VerdictSection() {
+const VerdictSection = memo(function VerdictSection() {
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-150px" })
   const [score, setScore] = useState(0)
@@ -546,7 +546,7 @@ function VerdictSection() {
       </motion.p>
     </motion.section>
   )
-}
+})
 
 /* ───────── MAIN PAGE ───────── */
 export default function VeriAuditPage() {
@@ -572,37 +572,9 @@ export default function VeriAuditPage() {
       {/* Section 1: Cosmic Ingestion */}
       <CosmicHero onFileDrop={handleFileDrop} />
 
-      {/* Sections 2 & 3: only visible after file drop */}
-      {hasFile && (
-        <>
-          {/* Section 2: Widget Reveal */}
-          <section className="relative min-h-screen flex flex-col justify-center gap-28 py-32 px-6">
-            <div className="text-center mb-4">
-              <motion.p
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.8 }}
-                viewport={{ once: true }}
-                className="text-xs font-mono text-muted-foreground/30 tracking-[0.4em] uppercase"
-              >
-                Evidence Analysis
-              </motion.p>
-            </div>
-
-            {/* Widget A: Document Scan */}
-            <DocumentScanWidget />
-
-            {/* Widget B: Extraction Pills */}
-            <ExtractionWidget />
-
-            {/* Widget C: Conflict Crystal */}
-            <ConflictCrystal />
-          </section>
-
-          {/* Section 3: The Verdict */}
-          <VerdictSection />
-        </>
-      )}
+            {/* Reports prototype: visible after file drop */}
+      {hasFile && <ReportsPrototype />}
     </main>
   )
 }
+

@@ -35,15 +35,17 @@
 @layer base {
   * {
     @apply border-border;
-    cursor: none !important;
   }
+
   body {
     @apply bg-background text-foreground;
     cursor: none;
   }
+
   html {
     scroll-behavior: smooth;
   }
+
   ::selection {
     background: rgba(168, 85, 247, 0.3);
     color: #ffffff;
@@ -63,10 +65,12 @@
 /* Glass card */
 .glass-card {
   background: rgba(10, 6, 20, 0.4);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.06);
+  will-change: border-color, box-shadow;
 }
+
 .glass-card:hover {
   border-color: rgba(168, 85, 247, 0.15);
   box-shadow: 0 0 40px rgba(168, 85, 247, 0.06), inset 0 0 40px rgba(168, 85, 247, 0.02);
@@ -74,60 +78,112 @@
 
 /* Mesh gradient orb */
 @keyframes meshMorph {
-  0%, 100% { border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%; }
-  25% { border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%; }
-  50% { border-radius: 60% 40% 50% 50% / 50% 50% 40% 60%; }
-  75% { border-radius: 40% 60% 50% 50% / 60% 40% 50% 50%; }
+
+  0%,
+  100% {
+    border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%;
+  }
+
+  25% {
+    border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%;
+  }
+
+  50% {
+    border-radius: 60% 40% 50% 50% / 50% 50% 40% 60%;
+  }
+
+  75% {
+    border-radius: 40% 60% 50% 50% / 60% 40% 50% 50%;
+  }
 }
 
 .mesh-orb {
   animation: meshMorph 8s ease-in-out infinite;
-  background: conic-gradient(
-    from 0deg,
-    #a855f7 0deg,
-    #ec4899 120deg,
-    #06b6d4 240deg,
-    #a855f7 360deg
-  );
+  background: conic-gradient(from 0deg,
+      #a855f7 0deg,
+      #ec4899 120deg,
+      #06b6d4 240deg,
+      #a855f7 360deg);
+  will-change: border-radius;
 }
 
 /* Laser scan beam */
 @keyframes laserScan {
-  0% { top: 0%; }
-  100% { top: 100%; }
+  0% {
+    top: 0%;
+  }
+
+  100% {
+    top: 100%;
+  }
 }
+
 .laser-beam {
   animation: laserScan 2.5s ease-in-out infinite;
 }
 
 /* Float animation for widgets */
 @keyframes floatY {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
 }
+
 .float-widget {
   animation: floatY 4s ease-in-out infinite;
+  will-change: transform;
 }
+
 .float-widget-slow {
   animation: floatY 5s ease-in-out infinite;
+  will-change: transform;
 }
+
 .float-widget-fast {
   animation: floatY 3s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Trust score ring */
 @keyframes spinUp {
-  from { stroke-dashoffset: 628; }
+  from {
+    stroke-dashoffset: 628;
+  }
 }
 
 /* Crystal shatter */
 @keyframes shardFly {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
-  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.3); }
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.3);
+  }
 }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: hsl(260, 20%, 16%); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: hsl(260, 20%, 22%); }
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(260, 20%, 16%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(260, 20%, 22%);
+}
