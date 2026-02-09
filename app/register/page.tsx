@@ -58,20 +58,7 @@ export default function RegisterPage() {
           </nav>
         </header>
 
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5673b6]">Lender Onboarding</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#1b2644] sm:text-5xl">Create your workspace</h1>
-            <p className="mt-4 max-w-xl text-sm text-[#5a6d9d] sm:text-base">
-              Set up your institution account to begin forensic document verification and credit-risk reporting.
-            </p>
-            <div className="mt-6 space-y-3 text-sm text-[#5a6d9d]">
-              <p className="rounded-xl bg-[#f5f8ff] px-4 py-3">Standardized onboarding controls</p>
-              <p className="rounded-xl bg-[#f5f8ff] px-4 py-3">Role-ready access for audit teams</p>
-              <p className="rounded-xl bg-[#f5f8ff] px-4 py-3">Immediate handoff to verification flow</p>
-            </div>
-          </article>
-
+        <section className="mx-auto w-full max-w-2xl">
           <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
             <h2 className="text-xl font-semibold text-[#1b2644]">Register Account</h2>
             <p className="mt-2 text-sm text-[#5a6d9d]">Enter institution and admin credentials.</p>

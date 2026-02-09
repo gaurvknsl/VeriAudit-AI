@@ -64,26 +64,9 @@ export default function AuthPage() {
           </nav>
         </header>
 
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="mx-auto w-full max-w-2xl">
           <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5673b6]">Secure Access</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#1b2644] sm:text-5xl">Sign in to continue</h1>
-            <p className="mt-4 max-w-xl text-sm text-[#5a6d9d] sm:text-base">
-              Access your forensic workbench and continue lender verification with auditable reports.
-            </p>
-            <div className="mt-6 grid max-w-md grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl bg-[#f5f8ff] p-4">
-                <p className="font-semibold text-[#1b2644]">99.2%</p>
-                <p className="mt-1 text-xs text-[#5a6d9d]">Extraction accuracy</p>
-              </div>
-              <div className="rounded-xl bg-[#f5f8ff] p-4">
-                <p className="font-semibold text-[#1b2644]">&lt;200ms</p>
-                <p className="mt-1 text-xs text-[#5a6d9d]">Insight latency</p>
-              </div>
-            </div>
-          </article>
-
-          <article className="rounded-3xl border border-[#d6dff3] bg-white p-6 shadow-[0_20px_40px_-30px_rgba(33,59,120,0.35)] sm:p-8">
             <h2 className="text-xl font-semibold text-[#1b2644]">Account Login</h2>
             <p className="mt-2 text-sm text-[#5a6d9d]">Use your registered work email and password.</p>
 
