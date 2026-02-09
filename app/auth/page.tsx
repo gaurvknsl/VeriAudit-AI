@@ -58,6 +58,23 @@ export default function AuthPage() {
             <p className="mt-2 text-sm text-[#5a6d9d]">Use your registered work email and password.</p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <button
+                type="button"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#cfdbf6] bg-[#f7faff] px-4 py-3 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#edf3ff]"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.8 2.4 2.6 6.6 2.6 11.8S6.8 21.2 12 21.2c6.9 0 9.2-4.8 9.2-7.3 0-.5-.1-.9-.1-1.3H12z" />
+                </svg>
+                Continue with Google
+              </button>
+
+              <div className="relative py-1">
+                <div className="h-px w-full bg-[#dbe5fb]" />
+                <span className="absolute left-1/2 top-0 -translate-x-1/2 bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7d92c0]">
+                  Or use email
+                </span>
+              </div>
+
               <div>
                 <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">Email</label>
                 <input
