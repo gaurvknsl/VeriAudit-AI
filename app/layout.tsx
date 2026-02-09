@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
-import { CustomCursor } from "@/components/custom-cursor"
 import { BackButton } from "@/components/back-button"
 
 const spaceGrotesk = Space_Grotesk({
@@ -37,7 +36,6 @@ export default function RootLayout({
         className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground`}
       >
         <div className="noise-overlay" aria-hidden="true" />
-        <CustomCursor />
         <BackButton />
         {children}
       </body>

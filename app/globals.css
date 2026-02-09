@@ -39,7 +39,7 @@
 
   body {
     @apply bg-background text-foreground;
-    cursor: none;
+    cursor: default;
   }
 
   html {
@@ -49,6 +49,22 @@
   ::selection {
     background: rgba(168, 85, 247, 0.3);
     color: #ffffff;
+  }
+
+  a,
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  summary {
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
   }
 }
 
