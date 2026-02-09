@@ -43,9 +43,12 @@ export function ReportsPrototype() {
             >
               Dashboard
             </Link>
-            <button className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]">
+            <a
+              href="/api/report/pdf"
+              className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]"
+            >
               Export PDF
-            </button>
+            </a>
           </div>
         </header>
 
@@ -226,9 +229,12 @@ export function ReportsPrototype() {
               <li>Secure sharing for audit and credit teams</li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-3">
-              <button className="rounded-xl bg-[#2555e9] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1f49cc]">
+              <a
+                href="/api/report/pdf"
+                className="rounded-xl bg-[#2555e9] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1f49cc]"
+              >
                 Download PDF
-              </button>
+              </a>
               <button className="rounded-xl border border-[#cfdbf6] bg-[#f3f7ff] px-4 py-2 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#e8efff]">
                 Share Report
               </button>

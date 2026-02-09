@@ -43,9 +43,12 @@ export default function LenderDashboardPage() {
             >
               Workbench
             </Link>
-            <button className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]">
+            <a
+              href="/api/report/pdf"
+              className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]"
+            >
               Export Report
-            </button>
+            </a>
           </div>
         </header>
 
