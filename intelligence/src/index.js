@@ -5,6 +5,10 @@
 
 import { BackboardClient } from 'backboard-sdk';
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+
+// Import Prompts
 import { SYSTEM_PROMPT, CROSS_CHECK_PROMPT } from './prompts.js';
 
 // 1. Load Environment Variables
@@ -14,36 +18,36 @@ dotenv.config();
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 /**
- * Waits for a document to be fully processed by Backboard.
- * This is critical because you cannot ask questions until indexing is complete.
+ * Waits for a document to be fully processed.
  */
 async function waitForDocumentIndexing(client, documentId, maxAttempts = 60) {
-  console.error(`⏳ Waiting for document ${documentId} to be indexed...`);
+  // console.error(`⏳ Waiting for document ${documentId} to be indexed...`);
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const doc = await client.getDocumentStatus(documentId);
-      // specific check for Backboard's status properties
-      const status = doc.status || doc.processing_status;
+      // CORRECT SDK METHOD: getDocumentStatus
+      const doc = await client.getDocumentStatus(documentId); 
       
-      if (status === 'indexed' || status === 'completed') {
-        console.error(`✅ Document ${documentId} is ready.`);
+      // Check status (handle both 'indexed' and 'completed')
+      const status = (doc.status || doc.processing_status || '').toLowerCase();
+      
+      if (status === 'indexed' || status === 'completed' || status === 'ready') {
         return true;
       }
 
-      if (status === 'failed') {
-        throw new Error(`Document indexing failed for ${documentId}`);
+      if (status === 'failed' || status === 'error') {
+        throw new Error(`Document processing failed for ${documentId}`);
       }
 
-      await sleep(1000); // Wait 1 second before checking again
+      await sleep(1000); 
     } catch (error) {
-      console.error(`   Attempt ${attempt} Error: ${error.message}`);
-      if (attempt === maxAttempts) throw error;
+      console.error(`   ⚠️ Polling Error: ${error.message}`);
+      if (attempt > 5) throw error; // Stop if it keeps failing
       await sleep(1000);
     }
   }
 
-  throw new Error(`Timeout waiting for document ${documentId}`);
+  throw new Error(`Timeout: Document ${documentId} took too long to index.`);
 }
 
 async function main() {
@@ -51,8 +55,7 @@ async function main() {
     // 2. Validate Arguments
     const args = process.argv.slice(2);
     if (args.length < 1) {
-      console.error('❌ Usage: node src/index.js <path_to_doc1> [path_to_doc2]');
-      process.exit(1);
+      throw new Error("Usage: node src/index.js <path_to_doc1>");
     }
 
     const apiKey = process.env.BACKBOARD_API_KEY;
@@ -60,68 +63,87 @@ async function main() {
       throw new Error("BACKBOARD_API_KEY is missing in .env file");
     }
 
-    console.error(`\n🚀 VeriAudit Intelligence Starting...`);
-
     // 3. Initialize Client
-    const client = new BackboardClient({ apikey: apiKey });
+    const client = new BackboardClient({ apiKey: apiKey });
 
-    // 4. Create the "Brain" (Assistant)
-    // We create a fresh one each time to ensure no context pollution from previous runs
-    console.error('🤖 Initializing VeriAudit Forensic Bot...');
+    // 4. Create Assistant
+    // console.error('🤖 Initializing VeriAudit Forensic Bot...');
     const assistant = await client.createAssistant({
       name: 'VeriAudit Forensic Analyzer',
       system_prompt: SYSTEM_PROMPT
     });
-    console.error(`✅ Assistant Ready: ${assistant.assistantId}`);
-
-    // 5. Upload Documents (Parallel Uploads for Speed)
-    console.error('\n📤 Uploading documents...');
-    const uploadPromises = args.map(filePath => 
-      client.uploadDocumentToAssistant(assistant.assistantId, filePath)
-    );
     
-    const docs = await Promise.all(uploadPromises);
-    console.error(`✅ Uploaded ${docs.length} documents.`);
+    // 5. Upload Documents
+    // console.error(`📤 Uploading ${args.length} document(s)...`);
+    
+    const docIds = [];
+    for (const filePath of args) {
+        if (!fs.existsSync(filePath)) {
+            throw new Error(`File not found: ${filePath}`);
+        }
+        
+        // CORRECT SDK METHOD: uploadDocumentToAssistant
+        // Note: We use assistant.assistantId based on your previous code
+        const uploadedDoc = await client.uploadDocumentToAssistant(assistant.assistantId, filePath);
+        
+        // Your previous code implied this returns an object with documentId
+        if (uploadedDoc.documentId) {
+            docIds.push(uploadedDoc.documentId);
+        } else if (uploadedDoc.id) {
+            docIds.push(uploadedDoc.id);
+        } else {
+             // Fallback if SDK returns just the ID string
+            docIds.push(uploadedDoc); 
+        }
+    }
 
-    // 6. Wait for Indexing (Parallel Waiting)
-    console.error('\n⏳ Processing unstructured data (OCR & Layout Analysis)...');
-    await Promise.all(
-      docs.map(doc => waitForDocumentIndexing(client, doc.documentId))
-    );
+    // 6. Wait for Indexing
+    // console.error('⏳ Processing unstructured data...');
+    await Promise.all(docIds.map(id => waitForDocumentIndexing(client, id)));
 
-    // 7. Run the Analysis (The "Universal" Cross-Check)
-    console.error('\n🔍 Running Semantic Extraction...');
+    // 7. Run Analysis
+    // console.error('🔍 Running Semantic Extraction...');
+    
+    // CORRECT SDK METHOD: createThread (with assistantId)
     const thread = await client.createThread(assistant.assistantId);
-    
+
+    // CORRECT SDK METHOD: addMessage (returns response directly)
+    // Note: We use thread.threadId
     const response = await client.addMessage(thread.threadId, {
       content: CROSS_CHECK_PROMPT,
       memory: 'Auto', // Uses the uploaded docs as context
       stream: false
     });
 
-    console.error('✅ Analysis Complete. Generating JSON...');
+    // 8. Output Result
+    // console.error('✅ Analysis Complete.');
+    
+    const finalOutput = response.content || response;
 
-    // 8. Output Result (STDOUT)
-    // This is what Python captures. We use markers to make it easy to parse.
-    console.log('---JSON_START---');
-    console.log(response.content);
-    console.log('---JSON_END---');
+    // FORCE OUTPUT MARKERS
+    if (typeof finalOutput === 'string' && finalOutput.includes("---JSON_START---")) {
+        console.log(finalOutput);
+    } else {
+        console.log('---JSON_START---');
+        console.log(typeof finalOutput === 'object' ? JSON.stringify(finalOutput) : finalOutput);
+        console.log('---JSON_END---');
+    }
 
     process.exit(0);
 
   } catch (error) {
-    // 9. Error Handling (Return JSON Error)
-    console.error('\n❌ CRITICAL FAILURE:', error.message);
+    // 9. Error Handling
+    console.error('❌ CRITICAL FAILURE:', error.message);
     
-    // We output a valid JSON error so the Python backend doesn't crash
     console.log('---JSON_START---');
     console.log(JSON.stringify({
       error: true,
       message: error.message,
-      audit_result: {
-        status: "ERROR",
-        reason: "AI Engine Failure: " + error.message
-      }
+      // Fallback empty data structure
+      document_type: "UNKNOWN",
+      metadata: {},
+      financials: { total_amount: 0 },
+      line_items: []
     }));
     console.log('---JSON_END---');
     process.exit(1);

@@ -57,6 +57,26 @@ temp/
 # Backboard SDK cache (if any)
 .backboard/
 
+# Lockfiles
+pnpm-lock.yaml
+
+# Local IDE run artifacts
+.serverless/
+
+# MacOS Finder
+.DS_Store
+
+# Test files and document formats
+tests/
+test_*.py
+*_test.py
+*.pdf
+*.PDF
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+
 # Test documents (if you want to exclude sample PDFs)
 # test_documents/
 # *.pdf

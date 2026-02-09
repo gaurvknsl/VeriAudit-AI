@@ -18,3 +18,24 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Intelligence subproject (node artifacts and env)
+intelligence/node_modules/
+intelligence/.env
+intelligence/.env.*
+
+# Build / cache
+.cache/
+coverage/
+
+# Test files and document formats
+tests/
+test_*.py
+*_test.py
+*.pdf
+*.PDF
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+
