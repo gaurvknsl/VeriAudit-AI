@@ -1,30 +1,150 @@
 import Link from "next/link"
 
-const incomeSources = [
-  { label: "Salary", value: "72%" },
-  { label: "Freelance", value: "18%" },
-  { label: "Business", value: "10%" },
-]
+interface AnalysisResult {
+  status: string
+  user: string
+  intelligence: {
+    document_type: string
+    metadata: Record<string, unknown>
+    financials: {
+      currency: string
+      total_amount: number
+    }
+    line_items: Array<Record<string, unknown>>
+  }
+  rules: {
+    verdict: string
+    risk_score: number
+    reasons: string[]
+    summary: {
+      total_credits: number
+      salary_verified: boolean
+    }
+  }
+  audit: {
+    doc_id: string
+    verdict: string
+    saved_to_db: boolean
+  }
+}
 
-const aiInsights = [
-  "User overspends 22% more than peer profile in same income band.",
-  "High dependency on variable income over last 4 months.",
-  "Debt burden is reducing steadily, indicating positive repayment behavior.",
-  "Missed utility bills 2 times in the last 3 months.",
-]
+interface ReportsPrototypeProps {
+  analysisResult: AnalysisResult
+}
 
-const redFlags = [
-  "EMI-to-income ratio at 43% (above recommended 40% threshold).",
-  "Late payment streak in 2 consecutive months.",
-  "Variable expenses spiked 31% in one cycle.",
-]
+export function ReportsPrototype({ analysisResult }: ReportsPrototypeProps) {
+  // Extract data from analysis result
+  const riskScore = analysisResult.rules.risk_score
+  const verdict = analysisResult.rules.verdict
+  const totalCredits = analysisResult.rules.summary.total_credits
+  const salaryVerified = analysisResult.rules.summary.salary_verified
+  const redFlags = analysisResult.rules.reasons
+  const totalAmount = analysisResult.intelligence.financials.total_amount
+  const currency = analysisResult.intelligence.financials.currency
+  const lineItems = analysisResult.intelligence.line_items
 
-const simulations = [
-  "If an additional EMI of INR 10,000 is added, risk score may worsen by 18%.",
-  "If variable expenses are reduced by 10%, eligible loan amount may improve by 12%.",
-]
 
-export function ReportsPrototype() {
+  // Calculate statistics from line items
+  // FIX: Use ALL credit transactions for income, not just SALARY category
+  // Many transactions don't have SALARY keyword in description
+  const creditItems = lineItems.filter((item: any) => item.type === "CREDIT")
+  const salaryItems = lineItems.filter((item: any) => item.category === "SALARY")
+  const totalSalary = creditItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+
+  const expenseItems = lineItems.filter((item: any) => item.type === "DEBIT")
+  const totalExpenses = expenseItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+
+  const savingsRate = totalSalary > 0 ? ((totalSalary - totalExpenses) / totalSalary * 100).toFixed(1) : "0"
+  const netCashFlow = totalSalary - totalExpenses
+
+
+  // Risk level determination
+  const getRiskLevel = (score: number) => {
+    if (score >= 70) return { label: "Low Risk", color: "bg-[#e8f8ef] text-[#18875a]" }
+    if (score >= 40) return { label: "Medium Risk", color: "bg-[#fff8e6] text-[#c07c00]" }
+    return { label: "High Risk", color: "bg-[#fff1f1] text-[#c04343]" }
+  }
+
+  const riskLevel = getRiskLevel(riskScore)
+
+  // Income sources (calculated from line items)
+  const salaryCount = lineItems.filter((item: any) => item.category === "SALARY").length
+  const totalTransactions = lineItems.length
+  const salaryPercentage = totalTransactions > 0 ? ((salaryCount / totalTransactions) * 100).toFixed(0) : "0"
+
+  // Expense breakdown calculations
+  const rentItems = lineItems.filter((item: any) => item.category === "RENT")
+  const emiItems = lineItems.filter((item: any) => item.category === "EMI")
+  const foodItems = lineItems.filter((item: any) => item.category === "FOOD")
+  const alcoholItems = lineItems.filter((item: any) => item.category === "ALCOHOL")
+  const gamblingItems = lineItems.filter((item: any) => item.category === "GAMBLING")
+
+  const totalRent = rentItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+  const totalEMI = emiItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+  const totalFood = foodItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+  const totalAlcohol = alcoholItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+  const totalGambling = gamblingItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+
+  const fixedExpenses = totalRent + totalEMI
+  const variableExpenses = totalFood + totalAlcohol + totalGambling
+  const discretionaryPercentage = totalExpenses > 0 ? ((variableExpenses / totalExpenses) * 100).toFixed(0) : "0"
+
+  // Income to expense ratio
+  const incomeToExpenseRatio = totalExpenses > 0 ? (totalSalary / totalExpenses).toFixed(2) : "0"
+
+  // EMI to income ratio
+  const emiToIncomeRatio = totalSalary > 0 ? ((totalEMI / totalSalary) * 100).toFixed(0) : "0"
+
+  // Count EMI transactions as active loans
+  const activeLoans = emiItems.length
+
+  // Emergency fund coverage (total amount / monthly expenses)
+  const emergencyMonths = totalExpenses > 0 ? (totalAmount / totalExpenses).toFixed(1) : "0"
+
+  // Download report as JSON
+  const handleDownloadReport = () => {
+    const reportData = {
+      generated_at: new Date().toISOString(),
+      user: analysisResult.user,
+      doc_id: analysisResult.audit.doc_id,
+      summary: {
+        risk_score: riskScore,
+        verdict: verdict,
+        risk_level: riskLevel.label,
+        total_amount: totalAmount,
+        currency: currency,
+      },
+      financials: {
+        monthly_income: totalSalary,
+        monthly_expenses: totalExpenses,
+        savings_rate: savingsRate,
+        net_cash_flow: netCashFlow,
+        emergency_months: emergencyMonths,
+      },
+      breakdown: {
+        fixed_expenses: fixedExpenses,
+        variable_expenses: variableExpenses,
+        total_emi: totalEMI,
+        total_rent: totalRent,
+        total_food: totalFood,
+        active_loans: activeLoans,
+        emi_to_income_ratio: emiToIncomeRatio,
+      },
+      red_flags: redFlags,
+      transactions: lineItems,
+    }
+
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `financial_report_${analysisResult.audit.doc_id}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <section className="min-h-screen bg-[#e8edf7] px-4 py-8 text-[#1b2644] sm:px-6 lg:px-10">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -43,12 +163,12 @@ export function ReportsPrototype() {
             >
               Dashboard
             </Link>
-            <a
-              href="/api/report/pdf"
+            <button
+              onClick={handleDownloadReport}
               className="rounded-full bg-[#2555e9] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f49cc]"
             >
-              Export PDF
-            </a>
+              Export Report (JSON)
+            </button>
           </div>
         </header>
 
@@ -58,32 +178,38 @@ export function ReportsPrototype() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">1. User Financial Snapshot</p>
               <h2 className="mt-1 text-2xl font-semibold text-[#1b2644]">Top Summary Card</h2>
             </div>
-            <span className="rounded-full bg-[#fff1f1] px-3 py-1 text-xs font-semibold text-[#c04343]">Risk Level: High</span>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${riskLevel.color}`}>
+              Risk Level: {riskLevel.label}
+            </span>
           </div>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
             <div className="rounded-xl bg-[#f5f8ff] p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Monthly Income</p>
-              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">INR 86,000</p>
+              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">{currency} {totalSalary.toLocaleString()}</p>
             </div>
             <div className="rounded-xl bg-[#f5f8ff] p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Monthly Expenses</p>
-              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">INR 61,500</p>
+              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">{currency} {totalExpenses.toLocaleString()}</p>
             </div>
             <div className="rounded-xl bg-[#f5f8ff] p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Savings Rate</p>
-              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">28.5%</p>
+              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">{savingsRate}%</p>
             </div>
             <div className="rounded-xl bg-[#f5f8ff] p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Net Cash Flow</p>
-              <p className="mt-2 text-2xl font-semibold text-[#18875a]">+INR 24,500</p>
+              <p className={`mt-2 text-2xl font-semibold ${netCashFlow >= 0 ? 'text-[#18875a]' : 'text-[#c04343]'}`}>
+                {netCashFlow >= 0 ? '+' : ''}{currency} {netCashFlow.toLocaleString()}
+              </p>
             </div>
             <div className="rounded-xl bg-[#f5f8ff] p-4">
-              <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Outstanding Dues</p>
-              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">INR 3.8L</p>
+              <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Total Amount</p>
+              <p className="mt-2 text-2xl font-semibold text-[#1b2644]">{currency} {totalAmount.toLocaleString()}</p>
             </div>
             <div className="rounded-xl bg-[#f5f8ff] p-4">
-              <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Readiness Score</p>
-              <p className="mt-2 text-2xl font-semibold text-[#c04343]">56 / 100</p>
+              <p className="text-xs uppercase tracking-[0.12em] text-[#5d74aa]">Risk Score</p>
+              <p className={`mt-2 text-2xl font-semibold ${riskScore >= 70 ? 'text-[#18875a]' : riskScore >= 40 ? 'text-[#c07c00]' : 'text-[#c04343]'}`}>
+                {riskScore} / 100
+              </p>
             </div>
           </div>
         </section>
@@ -93,19 +219,23 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">2. Income Analysis</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Stability Over Amount</h3>
             <div className="mt-4 space-y-3">
-              {incomeSources.map((source) => (
-                <div key={source.label} className="rounded-xl bg-[#f5f8ff] p-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#2f4577]">{source.label}</span>
-                    <span className="font-semibold text-[#1b2644]">{source.value}</span>
-                  </div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#2f4577]">Salary Credits</span>
+                  <span className="font-semibold text-[#1b2644]">{salaryPercentage}%</span>
                 </div>
-              ))}
+              </div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#2f4577]">Total Transactions</span>
+                  <span className="font-semibold text-[#1b2644]">{totalTransactions}</span>
+                </div>
+              </div>
             </div>
             <ul className="mt-4 list-disc space-y-1 pl-4 text-sm text-[#5a6d9d]">
-              <li>Income consistency evaluated over last 12 months.</li>
-              <li>Income-to-expense ratio: 1.39x.</li>
-              <li>Trend: Moderate month-to-month volatility.</li>
+              <li>Total salary credits: {salaryCount} transactions</li>
+              <li>Income-to-expense ratio: {incomeToExpenseRatio}x</li>
+              <li>Salary verification: {salaryVerified ? "Verified" : "Not Verified"}</li>
             </ul>
           </article>
 
@@ -113,10 +243,15 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">3. Expense Breakdown</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Financial Discipline View</h3>
             <div className="mt-4 space-y-3 text-sm text-[#2f4577]">
-              <div className="rounded-xl bg-[#f5f8ff] p-3">Fixed expenses (rent, EMI, bills): INR 33,000</div>
-              <div className="rounded-xl bg-[#f5f8ff] p-3">Variable expenses (food, shopping, travel): INR 22,500</div>
-              <div className="rounded-xl bg-[#f5f8ff] p-3">Discretionary spending: 21% of total expenses</div>
-              <div className="rounded-xl bg-[#fff1f1] p-3 text-[#c04343]">Expense anomaly: 31% spike detected in January</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">Fixed expenses (rent + EMI): {currency} {fixedExpenses.toLocaleString()}</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">Variable expenses (food, etc.): {currency} {variableExpenses.toLocaleString()}</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">Discretionary spending: {discretionaryPercentage}% of total expenses</div>
+              {(totalAlcohol > 0 || totalGambling > 0) && (
+                <div className="rounded-xl bg-[#fff1f1] p-3 text-[#c04343]">
+                  Red flag: {totalAlcohol > 0 ? `Alcohol expenses: ${currency} ${totalAlcohol.toLocaleString()}` : ''}
+                  {totalGambling > 0 ? ` Gambling: ${currency} ${totalGambling.toLocaleString()}` : ''}
+                </div>
+              )}
             </div>
           </article>
 
@@ -124,10 +259,12 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">4. Debt & Liability Overview</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Critical Debt Positioning</h3>
             <div className="mt-4 space-y-3 text-sm text-[#2f4577]">
-              <div className="rounded-xl bg-[#f5f8ff] p-3">Active loans / EMIs: 3</div>
-              <div className="rounded-xl bg-[#f5f8ff] p-3">Credit card dues: INR 42,000</div>
-              <div className="rounded-xl bg-[#f5f8ff] p-3">EMI-to-income ratio: 43%</div>
-              <div className="rounded-xl bg-[#fff1f1] p-3 text-[#c04343]">Red flag: EMI burden above 40% lender threshold</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">Active loans / EMIs: {activeLoans}</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">Total EMI amount: {currency} {totalEMI.toLocaleString()}</div>
+              <div className="rounded-xl bg-[#f5f8ff] p-3">EMI-to-income ratio: {emiToIncomeRatio}%</div>
+              {parseInt(emiToIncomeRatio) > 40 && (
+                <div className="rounded-xl bg-[#fff1f1] p-3 text-[#c04343]">Red flag: EMI burden above 40% lender threshold</div>
+              )}
             </div>
           </article>
         </section>
@@ -137,10 +274,10 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">5. Payment Behavior Report</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Trustworthiness Pattern</h3>
             <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-[#5a6d9d]">
-              <li>On-time payment percentage: 84%</li>
-              <li>Late payment history: 3 instances in last 6 months</li>
-              <li>Default flags: None</li>
-              <li>Bill payment regularity: Medium consistency</li>
+              <li>Total transactions analyzed: {totalTransactions}</li>
+              <li>Credit transactions: {lineItems.filter((item: any) => item.type === "CREDIT").length}</li>
+              <li>Debit transactions: {lineItems.filter((item: any) => item.type === "DEBIT").length}</li>
+              <li>Risk assessment: {verdict}</li>
             </ul>
           </article>
 
@@ -148,14 +285,20 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">6. Savings & Emergency Fund</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Buffer Strength</h3>
             <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-[#5a6d9d]">
-              <li>Total savings: INR 2.1L</li>
-              <li>Emergency fund coverage: 3.4 months</li>
-              <li>Savings consistency: Deposits in 10 of last 12 months</li>
-              <li>Investment presence: SIP + PF contributions active</li>
+              <li>Total amount: {currency} {totalAmount.toLocaleString()}</li>
+              <li>Emergency fund coverage: {emergencyMonths} months</li>
+              <li>Net cash flow: {currency} {netCashFlow.toLocaleString()}</li>
+              <li>Savings rate: {savingsRate}%</li>
             </ul>
-            <p className="mt-4 rounded-xl bg-[#e8f8ef] px-3 py-2 text-sm font-medium text-[#18875a]">
-              Green signal: Emergency buffer is above 3 months.
-            </p>
+            {parseFloat(emergencyMonths) >= 3 ? (
+              <p className="mt-4 rounded-xl bg-[#e8f8ef] px-3 py-2 text-sm font-medium text-[#18875a]">
+                Green signal: Emergency buffer is above 3 months.
+              </p>
+            ) : (
+              <p className="mt-4 rounded-xl bg-[#fff1f1] px-3 py-2 text-sm font-medium text-[#c04343]">
+                Warning: Emergency buffer is below 3 months.
+              </p>
+            )}
           </article>
         </section>
 
@@ -166,20 +309,29 @@ export function ReportsPrototype() {
             <div className="mt-5 flex items-center gap-5">
               <div
                 className="relative h-32 w-32 rounded-full"
-                style={{ background: "conic-gradient(#f05b5b 0deg 160deg,#ffcf8b 160deg 240deg,#1fb872 240deg 360deg)" }}
+                style={{
+                  background: riskScore >= 70
+                    ? "conic-gradient(#1fb872 0deg 360deg)"
+                    : riskScore >= 40
+                      ? "conic-gradient(#ffcf8b 0deg 360deg)"
+                      : "conic-gradient(#f05b5b 0deg 360deg)"
+                }}
               >
                 <div className="absolute inset-5 rounded-full bg-white" />
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-semibold text-[#1b2644]">56</span>
+                  <span className="text-2xl font-semibold text-[#1b2644]">{riskScore}</span>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5d74aa]">/ 100</span>
                 </div>
               </div>
               <div className="text-sm">
-                <p className="font-semibold text-[#c04343]">Risk Label: Medium-High</p>
+                <p className={`font-semibold ${riskScore >= 70 ? 'text-[#18875a]' : riskScore >= 40 ? 'text-[#c07c00]' : 'text-[#c04343]'}`}>
+                  Risk Label: {riskLevel.label}
+                </p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-[#5a6d9d]">
-                  <li>Reduce EMI burden below 35%</li>
-                  <li>Stabilize variable expenses</li>
-                  <li>Improve on-time payment streak</li>
+                  {redFlags.slice(0, 3).map((flag: string, idx: number) => (
+                    <li key={idx}>{flag}</li>
+                  ))}
+                  {redFlags.length === 0 && <li>No specific recommendations</li>}
                 </ul>
               </div>
             </div>
@@ -192,17 +344,22 @@ export function ReportsPrototype() {
               <div>
                 <p className="text-sm font-semibold text-[#2f4577]">AI Insights</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-[#5a6d9d]">
-                  {aiInsights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+                  <li>Total salary credits: {currency} {totalSalary.toLocaleString()}</li>
+                  <li>Salary verification: {salaryVerified ? "Verified" : "Not Verified"}</li>
+                  <li>Total transactions analyzed: {lineItems.length}</li>
+                  <li>Document type: {analysisResult.intelligence.document_type}</li>
                 </ul>
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#2f4577]">Red Flags</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-[#5a6d9d]">
-                  {redFlags.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+                  {redFlags.length > 0 ? (
+                    redFlags.map((item: string, idx: number) => (
+                      <li key={idx}>{item}</li>
+                    ))
+                  ) : (
+                    <li>No red flags detected</li>
+                  )}
                 </ul>
               </div>
             </div>
@@ -214,9 +371,9 @@ export function ReportsPrototype() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5d74aa]">9. Scenario Simulations</p>
             <h3 className="mt-2 text-xl font-semibold text-[#1b2644]">Future Impact Modeling</h3>
             <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-[#5a6d9d]">
-              {simulations.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
+              <li>Current risk score: {riskScore}/100 - {verdict}</li>
+              <li>If expenses reduced by 10%, savings could increase by {currency} {(totalExpenses * 0.1).toLocaleString()}</li>
+              <li>Total credits available: {currency} {totalCredits.toLocaleString()}</li>
             </ul>
           </article>
 
@@ -229,12 +386,12 @@ export function ReportsPrototype() {
               <li>Secure sharing for audit and credit teams</li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a
-                href="/api/report/pdf"
+              <button
+                onClick={handleDownloadReport}
                 className="rounded-xl bg-[#2555e9] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1f49cc]"
               >
-                Download PDF
-              </a>
+                Download Report (JSON)
+              </button>
               <button className="rounded-xl border border-[#cfdbf6] bg-[#f3f7ff] px-4 py-2 text-sm font-semibold text-[#2e4f9b] transition hover:bg-[#e8efff]">
                 Share Report
               </button>
