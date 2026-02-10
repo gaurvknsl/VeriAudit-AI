@@ -3,8 +3,40 @@
 import { FormEvent, useMemo, useState } from "react"
 import Link from "next/link"
 import { ReportsPrototype } from "@/components/reports-prototype"
+import { LoanDecisionGraph } from "@/components/loan-decision-graph"
 
 type VerificationMode = "file" | "lendee"
+
+// Backend API response types
+interface AnalysisResult {
+  status: string
+  user: string
+  intelligence: {
+    document_type: string
+    metadata: Record<string, unknown>
+    financials: {
+      currency: string
+      total_amount: number
+    }
+    line_items: Array<Record<string, unknown>>
+  }
+  rules: {
+    verdict: string
+    risk_score: number
+    reasons: string[]
+    summary: {
+      total_credits: number
+      salary_verified: boolean
+    }
+  }
+  audit: {
+    doc_id: string
+    verdict: string
+    saved_to_db: boolean
+  }
+}
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 
 export default function VeriAuditHomePage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -13,31 +45,57 @@ export default function VeriAuditHomePage() {
   const [hasReport, setHasReport] = useState(false)
   const [mode, setMode] = useState<VerificationMode | null>(null)
   const [sourceLabel, setSourceLabel] = useState("")
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const canVerifyByName = useMemo(() => lendeeName.trim().length >= 3, [lendeeName])
-
-  const simulateProcessing = async (verificationMode: VerificationMode, label: string) => {
-    setIsProcessing(true)
-    setMode(verificationMode)
-    setSourceLabel(label)
-
-    // Placeholder until backend endpoint is wired.
-    await new Promise((resolve) => setTimeout(resolve, 900))
-
-    setHasReport(true)
-    setIsProcessing(false)
-  }
 
   const handleFileSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedFile || isProcessing) return
-    await simulateProcessing("file", selectedFile.name)
+
+    setIsProcessing(true)
+    setMode("file")
+    setSourceLabel(selectedFile.name)
+    setError(null)
+    setAnalysisResult(null)
+
+    try {
+      const formData = new FormData()
+      formData.append("file1", selectedFile)
+
+      const response = await fetch(`${API_BASE_URL}/analyze`, {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      })
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({ detail: "Analysis failed" }))
+        throw new Error(errData.detail || "Analysis failed")
+      }
+
+      const data: AnalysisResult = await response.json()
+      setAnalysisResult(data)
+      setHasReport(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred")
+      console.error("Analysis error:", err)
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   const handleNameSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!canVerifyByName || isProcessing) return
-    await simulateProcessing("lendee", lendeeName.trim())
+    // For lendee name verification - placeholder for now
+    setIsProcessing(true)
+    setMode("lendee")
+    setSourceLabel(lendeeName.trim())
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    setHasReport(true)
+    setIsProcessing(false)
   }
 
   const handleSignOut = async () => {
@@ -138,13 +196,31 @@ export default function VeriAuditHomePage() {
           </article>
         </section>
 
+        {error && (
+          <section className="rounded-3xl border border-[#fecaca] bg-[#fff1f1] p-4 shadow-[0_20px_40px_-28px_rgba(200,59,120,0.25)] sm:p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c04343]">Error</p>
+            <p className="mt-1 text-sm text-[#c04343]">{error}</p>
+          </section>
+        )}
+
         {hasReport && (
           <section className="rounded-3xl border border-[#d6dff3] bg-white p-4 shadow-[0_20px_40px_-28px_rgba(33,59,120,0.25)] sm:p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5673b6]">Verification Started</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5673b6]">Verification Complete</p>
             <p className="mt-1 text-sm text-[#415b92]">
               Source: {mode === "file" ? "Document Upload" : "Lendee Name"} | Input: {sourceLabel}
             </p>
           </section>
+        )}
+
+        {/* Loan Decision Graph - The Key Visual */}
+        {analysisResult && (
+          <LoanDecisionGraph
+            riskScore={analysisResult.rules.risk_score}
+            verdict={analysisResult.rules.verdict}
+            totalCredits={analysisResult.rules.summary.total_credits}
+            salaryVerified={analysisResult.rules.summary.salary_verified}
+            flags={analysisResult.rules.reasons}
+          />
         )}
 
         {hasReport && <ReportsPrototype />}
