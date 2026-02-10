@@ -1,1 +1,56 @@
-# VeriAudit-AI
+# 🛡️ VeriAudit: AI-Powered Forensic Audit System
+
+![Status](https://img.shields.io/badge/Status-Prototype-blue)
+![AI](https://img.shields.io/badge/AI-Generative-purple)
+![Stack](https://img.shields.io/badge/Stack-Python%20|%20Node.js%20|%20Next.js-green)
+![License](https://img.shields.io/badge/License-MIT-orange)
+
+> **"Credit scores look at history. VeriAudit looks at behavior."**
+
+VeriAudit is an automated financial forensic engine that analyzes bank statements (PDF, Excel, CSV) to detect fraud, assess creditworthiness, and uncover high-risk behaviors that traditional audits miss.
+
+---
+
+## 🚀 The Problem
+Banks and lenders lose billions annually because **Credit Scores (CIBIL)** are incomplete. They don't reveal:
+* 🎰 **Gambling Addiction** (e.g., Dream11, Poker)
+* 🍷 **High-Risk Lifestyle Spending** (e.g., Excessive Alcohol, luxury spending vs. low income)
+* 💸 **Income Inflation** (Fake salary credits)
+
+Human auditors are slow, expensive, and prone to error. **VeriAudit automates this in seconds.**
+
+---
+
+## 💡 The Solution: Hybrid Neuro-Symbolic Architecture
+VeriAudit uses a **"Compound AI System"** architecture to combine mathematical precision with contextual understanding.
+
+### 🚦 The "Traffic Cop" Architecture
+1.  **Structured Data (Excel/CSV) → The Fast Lane ⚡**
+    * Handled by **Python (Pandas)**.
+    * **Why?** 100% deterministic accuracy for calculating Income vs. Expense, Debt-to-Income ratios, and Balance sheets.
+2.  **Unstructured Data (PDF/Images) → The Brain Lane 🧠**
+    * Handled by **Node.js (Generative AI Agent)**.
+    * **Why?** Uses Vision & RAG to "read" messy documents, understand context (e.g., "This 'Sent to Ramesh' is likely rent"), and extract hidden fraud signals.
+
+---
+
+## ✨ Key Features
+* **🔍 Multi-Format Support:** Drag & drop support for `.pdf`, `.xlsx`, `.csv`.
+* **🚨 Automatic Fraud Detection:** Flags gambling apps, bounced checks, and suspicious patterns.
+* **📊 Financial Health Dashboard:** Visualizes "Money In" vs. "Money Out" and calculates a real-time **Risk Score (0-100)**.
+* **🛡️ Privacy First:** PII (Personally Identifiable Information) is automatically masked before logging.
+* **✅ Instant Verdict:** Generates a clear **APPROVE** or **REJECT** recommendation for loan officers.
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technology | Role |
+| :--- | :--- | :--- |
+| **Frontend** | **Next.js (React) + Tailwind CSS** | Interactive Dashboard, File Upload, Risk Visualization |
+| **Backend Core** | **Python (FastAPI)** | API Router, Rule Engine, Database Orchestration |
+| **Data Engine** | **Pandas** | High-speed structured data analysis |
+| **AI Agent** | **Node.js + Google Gemini/Backboard** | Unstructured document understanding & OCR |
+| **Database** | **SQLite / SQLAlchemy** | Audit logs and user history storage |
+
+
