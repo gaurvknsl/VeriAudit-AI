@@ -17,10 +17,21 @@ from sqlalchemy import text
 from app.database import get_db
 
 
+import os
+from collections import namedtuple
+
+# Demo user for testing (when DEMO_MODE=true)
+DemoUser = namedtuple('DemoUser', ['id', 'email'])
+DEMO_USER = DemoUser(id=0, email="demo@veriaudit.local")
+
 def get_current_user(
     request: Request,
     db: Session = Depends(get_db)
 ):
+    # HACKATHON DEMO MODE: Skip auth if DEMO_MODE is set
+    if os.getenv("DEMO_MODE", "false").lower() == "true":
+        return DEMO_USER
+
     session_id = request.cookies.get("session_id")
 
     if not session_id:
