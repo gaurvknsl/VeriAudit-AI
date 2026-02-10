@@ -1,3 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.venv/
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dylib
+
+# Logs
+*.log
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+
+# Data
+data/
+
+# Local uploads and test outputs
+temp_uploads/
+test_results/
+
+# Python tooling caches and coverage
+.pytest_cache/
+.mypy_cache/
+.cache/
+.coverage
+
+# Packaging
+*.egg-info/
+pip-wheel-metadata/
+
+# Python version manager
+.python-version
+
+# Test files and artifacts
+tests/
+test_*.py
+*_test.py
+test-results/
+test_*/
+
+# Document formats to ignore (pdf and Excel)
+*.pdf
+*.PDF
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+
+
+# OS files
+.DS_Store
+Thumbs.db
 node_modules
 .next
 out
