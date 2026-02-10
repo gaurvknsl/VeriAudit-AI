@@ -59,3 +59,39 @@ test_*/
 # OS files
 .DS_Store
 Thumbs.db
+node_modules
+.next
+out
+dist
+build
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files
+.env
+.env.*
+!.env.example
+
+# cache
+.turbo
+.cache
+.parcel-cache
+.eslintcache
+
+# testing
+coverage
+.nyc_output
+
+# misc
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode
+.idea
