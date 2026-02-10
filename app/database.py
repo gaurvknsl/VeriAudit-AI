@@ -6,10 +6,13 @@ import os
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://postgres:password@localhost:5432/veriaudit_db"
+    "sqlite:///./veriaudit.db"  # Default to SQLite for easy setup
 )
 
-engine = create_engine(DATABASE_URL)
+# SQLite requires check_same_thread=False for FastAPI
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
 Base = declarative_base()
 

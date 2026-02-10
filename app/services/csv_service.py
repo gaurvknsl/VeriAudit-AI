@@ -116,19 +116,61 @@ def parse_structured_file(file_path: str):
                 amount = debit_val
                 txn_type = "DEBIT"
             
-            # Category Logic
+            # Category Logic - Enhanced with comprehensive keywords
             category = "OTHER"
             desc_lower = desc.lower()
             
-            if any(x in desc_lower for x in ["salary", "bonus", "bulk posting", "infosys", "globeop"]): 
+            # SALARY - Expanded keywords for better detection
+            salary_keywords = ["salary", "bonus", "bulk posting", "infosys", "globeop", "payroll", 
+                             "wages", "stipend", "income", "earnings", "payment credit", "sal cr",
+                             "monthly credit", "tds", "pf credit", "provident fund"]
+            if any(x in desc_lower for x in salary_keywords): 
                 category = "SALARY"
-            elif any(x in desc_lower for x in ["wines", "bar", "liquor", "tasmac", "theka"]): 
+            
+            # ALCOHOL - Comprehensive list
+            elif any(x in desc_lower for x in ["wines", "bar", "liquor", "tasmac", "theka", "alcohol", 
+                                                 "brewery", "pub", "wine shop", "beer", "spirits"]): 
                 category = "ALCOHOL"
-            elif any(x in desc_lower for x in ["dream11", "rummy", "bet", "casino", "poker"]): 
+            
+            # GAMBLING - Extended list
+            elif any(x in desc_lower for x in ["dream11", "rummy", "bet", "casino", "poker", "lottery",
+                                                 "bet365", "betway", "gambling", "wager", "stake"]): 
                 category = "GAMBLING"
-            elif "rent" in desc_lower: category = "RENT"
-            elif "emi" in desc_lower: category = "EMI"
-            elif any(x in desc_lower for x in ["swiggy", "zomato", "hotel", "food"]): category = "FOOD"
+            
+            # RENT - More variations
+            elif any(x in desc_lower for x in ["rent", "lease", "housing", "apartment"]): 
+                category = "RENT"
+            
+            # EMI - Loan payments
+            elif any(x in desc_lower for x in ["emi", "loan", "installment", "instalment", "equated monthly"]): 
+                category = "EMI"
+            
+            # FOOD - Expanded
+            elif any(x in desc_lower for x in ["swiggy", "zomato", "hotel", "food", "restaurant", 
+                                                 "cafe", "dining", "eatery", "dominos", "pizza",
+                                                 "mcdonald", "kfc", "subway", "starbucks"]): 
+                category = "FOOD"
+            
+            # UTILITIES - New category
+            elif any(x in desc_lower for x in ["electricity", "water", "gas", "internet", "broadband",
+                                                 "mobile", "phone", "recharge", "bill payment", "utility"]): 
+                category = "UTILITIES"
+            
+            # SHOPPING - New category
+            elif any(x in desc_lower for x in ["amazon", "flipkart", "myntra", "shopping", "purchase",
+                                                 "store", "mall", "retail", "ecommerce"]): 
+                category = "SHOPPING"
+            
+            # TRANSPORT - New category
+            elif any(x in desc_lower for x in ["uber", "ola", "taxi", "metro", "bus", "train", "fuel",
+                                                 "petrol", "diesel", "parking", "toll", "transport"]): 
+                category = "TRANSPORT"
+            
+            # HEALTHCARE - New category
+            elif any(x in desc_lower for x in ["hospital", "doctor", "medical", "pharmacy", "medicine",
+                                                 "clinic", "health", "insurance premium"]): 
+                category = "HEALTHCARE"
+
 
             line_items.append({
                 "date": str(row[found_cols["date"]]),
