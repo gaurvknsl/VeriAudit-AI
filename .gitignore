@@ -32,6 +32,56 @@ coverage/
 tests/
 test_*.py
 *_test.py
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.venv/
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dylib
+
+# Logs
+*.log
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+
+# Data
+data/
+
+# Local uploads and test outputs
+temp_uploads/
+test_results/
+
+# Python tooling caches and coverage
+.pytest_cache/
+.mypy_cache/
+.cache/
+.coverage
+
+# Packaging
+*.egg-info/
+pip-wheel-metadata/
+
+# Python version manager
+.python-version
+
+# Test files and artifacts
+tests/
+test_*.py
+*_test.py
+test-results/
+test_*/
+
+# Document formats to ignore (pdf and Excel)
 *.pdf
 *.PDF
 *.xls
@@ -39,3 +89,43 @@ test_*.py
 *.xlsm
 *.xlsb
 
+
+# OS files
+.DS_Store
+Thumbs.db
+node_modules
+.next
+out
+dist
+build
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files
+.env
+.env.*
+!.env.example
+
+# cache
+.turbo
+.cache
+.parcel-cache
+.eslintcache
+
+# testing
+coverage
+.nyc_output
+
+# misc
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode
+.idea
