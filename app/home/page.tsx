@@ -223,7 +223,7 @@ export default function VeriAuditHomePage() {
           />
         )}
 
-        {hasReport && <ReportsPrototype />}
+        {analysisResult && <ReportsPrototype analysisResult={analysisResult} />}
       </div>
     </main>
   )
