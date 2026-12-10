@@ -6,3 +6,7 @@ pandas
 openpyxl
 python-multipart
 psycopg2-binary
+presidio-analyzer
+presidio-anonymizer
+requests
+google-auth

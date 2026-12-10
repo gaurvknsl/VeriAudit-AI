@@ -43,7 +43,7 @@ def get_current_user(
             FROM sessions
             JOIN users ON users.id = sessions.user_id
             WHERE sessions.session_id = :session_id
-              AND sessions.expires_at > NOW()
+              AND sessions.expires_at > CURRENT_TIMESTAMP
         """),
         {"session_id": session_id}
     ).fetchone()

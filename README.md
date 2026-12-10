@@ -55,12 +55,18 @@ VeriAudit uses a **"Compound AI System"** architecture to combine mathematical p
 
 ## Local CSV smoke test
 
-From the repository root, use a Python environment with the dependencies in
-`requirements.txt` and `httpx` installed, then run:
+From the repository root, activate a Python virtual environment (tested with
+Python 3.12) and install the backend dependencies and test client:
 
 ```sh
-python -m unittest -v qa.check_structured_upload
+python -m pip install -r requirements.txt httpx
+python -m unittest -v qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions
 ```
+
+The tests use synthetic data only. To initialize the real API's local PII
+redactor, first install its spaCy model with
+`python -m spacy download en_core_web_lg`. It is a separate download. Do not use
+real statements for local testing.
 
 This sends a generated CSV through the `/analyze` route using FastAPI's
 in-process test client. It checks the parsed amount, report, and database-save
