@@ -1,3 +1,5 @@
+import csv
+
 import pandas as pd
 import logging
 import os
@@ -17,6 +19,41 @@ def clean_amount(val):
     except:
         return 0.0
 
+COLUMN_ALIASES = {
+    "date": ["tran date", "txn date", "value date", "date", "transaction date", "txndate"],
+    "desc": ["particulars", "description", "narration", "transaction details", "txn details"],
+    "debit": ["debit", "withdrawal", "withdrawals", "dr", "dr amount"],
+    "credit": ["credit", "deposit", "deposits", "cr", "cr amount"],
+    "balance": ["balance", "closing balance", "bal"]
+}
+
+def _semicolon_header_line(file_path: str):
+    """Find a supported semicolon header without guessing from transaction text."""
+    with open(file_path, encoding="utf-8-sig", newline="") as stream:
+        def find_header(delimiter, before_line=None):
+            stream.seek(0)
+            reader = csv.reader(stream, delimiter=delimiter)
+            start_line = 0
+            try:
+                for _ in range(51):
+                    if before_line is not None and start_line >= before_line:
+                        break
+                    row = next(reader, None)
+                    if row is None:
+                        break
+                    names = {name.strip().lower() for name in row}
+                    if names.intersection(COLUMN_ALIASES["date"]) and names.intersection(COLUMN_ALIASES["desc"]):
+                        return start_line
+                    start_line = reader.line_num
+            except csv.Error:
+                # Format probing must not block the existing pandas reader.
+                pass
+            return None
+
+        comma = find_header(",")
+        return find_header(";", before_line=comma)
+
+
 def parse_structured_file(file_path: str):
     logger.info(f"📂 Parsing Structured File: {os.path.basename(file_path)}")
     
@@ -24,8 +61,13 @@ def parse_structured_file(file_path: str):
 
     try:
         # 1. Read the file (Handle Excel vs CSV)
-        if is_csv:
-            # Try reading with default settings
+        semicolon_header = _semicolon_header_line(file_path) if is_csv else None
+        if semicolon_header is not None:
+            with open(file_path, encoding="utf-8-sig", newline="") as stream:
+                for _ in range(semicolon_header):
+                    next(stream)
+                df = pd.read_csv(stream, sep=";")
+        elif is_csv:
             df = pd.read_csv(file_path)
         else:
             df = pd.read_excel(file_path)
@@ -34,7 +76,8 @@ def parse_structured_file(file_path: str):
         header_row_idx = -1
         
         # We convert the dataframe to a list of strings to search easier
-        for i, row in df.head(50).iterrows():
+        rows_to_scan = 50 if semicolon_header is None else 0
+        for i, row in df.head(rows_to_scan).iterrows():
             # Convert entire row to a single lowercase string
             row_str = " ".join([str(x) for x in row.values]).lower()
             
@@ -49,7 +92,7 @@ def parse_structured_file(file_path: str):
                 logger.info(f"✅ Found Header at Row {i}")
                 break
         
-        if header_row_idx == -1:
+        if header_row_idx == -1 and semicolon_header is None:
             # Fallback: Maybe it has no header and starts at row 0?
             logger.warning("⚠️ No explicit header found. Assuming Row 0.")
             header_row_idx = -1 # Which means 0 in the reload logic below logic
@@ -65,16 +108,8 @@ def parse_structured_file(file_path: str):
         df.columns = [str(c).strip().lower() for c in df.columns]
         
         # 4. Map Columns
-        col_map = {
-            "date": ["tran date", "txn date", "value date", "date", "transaction date", "txndate"],
-            "desc": ["particulars", "description", "narration", "transaction details", "txn details"],
-            "debit": ["debit", "withdrawal", "withdrawals", "dr", "dr amount"],
-            "credit": ["credit", "deposit", "deposits", "cr", "cr amount"],
-            "balance": ["balance", "closing balance", "bal"]
-        }
-
         found_cols = {}
-        for key, candidates in col_map.items():
+        for key, candidates in COLUMN_ALIASES.items():
             for c in candidates:
                 if c in df.columns:
                     found_cols[key] = c
@@ -84,6 +119,14 @@ def parse_structured_file(file_path: str):
         if "date" not in found_cols or "desc" not in found_cols:
             logger.error(f"❌ Missing Columns. Found: {df.columns.tolist()}")
             return {"error": f"Invalid format. Found columns: {df.columns.tolist()}"}
+
+        if semicolon_header is not None:
+            for field in ("debit", "credit", "balance"):
+                column = found_cols.get(field)
+                if column and df[column].astype(str).str.contains(",", regex=False).any():
+                    return {
+                        "error": "Semicolon CSV amounts must use a decimal point and no comma separators."
+                    }
 
         # 5. Extract Data
         line_items = []

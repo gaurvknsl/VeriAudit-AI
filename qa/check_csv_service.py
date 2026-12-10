@@ -32,3 +32,44 @@ class StructuredCSVParsingTests(unittest.TestCase):
             [("CREDIT", 1000.0), ("DEBIT", 125.5)],
         )
         self.assertEqual(result["financials"]["total_amount"], 874.5)
+
+    def test_semicolon_export_with_bom_and_optional_preamble(self):
+        content = (
+            "Date;Description;Debit;Credit;Balance\n"
+            '2026-01-01;"Synthetic note; with comma, too";0;250.50;250.50\n'
+        )
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "semicolon.CSV"
+            for encoding in ("utf-8", "utf-8-sig"):
+                for preamble in ("", "Synthetic export\n", "Synthetic export\n\n"):
+                    with self.subTest(preamble=preamble, encoding=encoding):
+                        path.write_text(preamble + content, encoding=encoding)
+                        result = csv_service.parse_structured_file(str(path))
+                        self.assertNotIn("error", result)
+                        self.assertEqual(result["line_items"][0]["description"], "Synthetic note; with comma, too")
+                        self.assertEqual(result["line_items"][0]["amount"], 250.5)
+                        self.assertEqual(result["financials"]["total_amount"], 250.5)
+
+    def test_semicolon_export_rejects_decimal_comma(self):
+        content = (
+            "Date;Description;Debit;Credit;Balance\n"
+            "2026-01-01;Synthetic sample;0;250,50;250,50\n"
+        )
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "semicolon.csv"
+            path.write_text(content, encoding="utf-8")
+            result = csv_service.parse_structured_file(str(path))
+        self.assertIn("decimal point", result["error"])
+
+    def test_comma_export_keeps_semicolon_in_quoted_description(self):
+        content = (
+            "Date,Description,Debit,Credit,Balance\n"
+            '2026-01-01,"Synthetic note; not a delimiter",0,250.50,250.50\n'
+        )
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "comma.csv"
+            path.write_text(content, encoding="utf-8-sig")
+            result = csv_service.parse_structured_file(str(path))
+        self.assertNotIn("error", result)
+        self.assertEqual(result["line_items"][0]["description"], "Synthetic note; not a delimiter")
+        self.assertEqual(result["financials"]["total_amount"], 250.5)

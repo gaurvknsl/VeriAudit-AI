@@ -26,10 +26,11 @@ def _stub(name, **attrs):
 class StructuredUploadTests(unittest.TestCase):
     def test_reports_whether_synthetic_audit_was_saved(self):
         for commit_fails in (False, True):
-            with self.subTest(commit_fails=commit_fails):
-                self._check_upload(commit_fails)
+            for delimiter in (",", ";"):
+                with self.subTest(commit_fails=commit_fails, delimiter=delimiter):
+                    self._check_upload(commit_fails, delimiter)
 
-    def _check_upload(self, commit_fails):
+    def _check_upload(self, commit_fails, delimiter):
         db = Mock()
         if commit_fails:
             db.commit.side_effect = RuntimeError("synthetic commit failure")
@@ -72,9 +73,18 @@ class StructuredUploadTests(unittest.TestCase):
         module.shutil = types.SimpleNamespace(copyfileobj=shutil.copyfileobj, rmtree=Mock())
         read_csv = csv_service.pd.read_csv
 
+        csv_data = "Date,Description,Debit,Credit,Balance\n2026-01-01,Payroll,0,250,250\n"
+        encoding = "utf-8-sig" if delimiter == ";" else "utf-8"
+
         api = FastAPI()
         api.include_router(module.router)
         with patch.object(
+            csv_service, "open",
+            side_effect=lambda _path, **kw: io.StringIO(
+                uploaded.getvalue().decode(kw["encoding"])
+            ),
+            create=True,
+        ), patch.object(
             csv_service.pd, "read_csv",
             side_effect=lambda _path, **kw: read_csv(io.BytesIO(uploaded.getvalue()), **kw),
         ), TestClient(api) as client:
@@ -82,7 +92,7 @@ class StructuredUploadTests(unittest.TestCase):
                 "/analyze",
                 files={"file1": (
                     "synthetic.CSV",
-                    b"Date,Description,Debit,Credit,Balance\n2026-01-01,Payroll,0,250,250\n",
+                    csv_data.replace(",", delimiter).encode(encoding),
                     "text/csv",
                 )},
             )

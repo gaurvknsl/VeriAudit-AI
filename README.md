@@ -73,6 +73,9 @@ disable authentication. Use synthetic records for local checks.
 
 ## Local CSV smoke test
 
+CSV statements can use comma or semicolon delimiters and an optional UTF-8 BOM.
+For semicolon files, use a decimal point and omit comma separators in amounts.
+
 From the repository root, activate a Python virtual environment (tested with
 Python 3.12) and install the backend dependencies and test client:
 
