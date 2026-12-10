@@ -93,3 +93,23 @@ This sends a generated CSV through the `/analyze` route using FastAPI's
 in-process test client. It checks the parsed amount, report, and database-save
 status both when the simulated commit succeeds and when it fails. It does not
 need credentials, a running backend, a database, or an external AI service.
+
+## Browser smoke test (synthetic CSV)
+
+In a clean checkout with Google Chrome installed and ports 3000 and 8000 free,
+activate the Python environment from the SQLite setup above. Install and build
+the frontend for the local API, then run the smoke test:
+
+```sh
+npm ci
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run build
+python -m pip install playwright==1.60.0
+python -m qa.check_browser_upload
+```
+
+The test starts both servers on loopback and shuts them down afterward. It
+downloads the sample, uploads it through the real UI, checks that the financial
+report appears, and confirms the report ID in a temporary SQLite and JSON audit.
+The browser registers a synthetic account and the API uses a fixture session in
+its temporary database. The real sign-in-to-backend handoff, Google sign-in, and
+AI analysis of unstructured files are not covered.
