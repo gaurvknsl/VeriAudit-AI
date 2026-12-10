@@ -70,6 +70,7 @@ async def analyze(
         rules_output = run_rules(intelligence_data)
 
         # --- 6. SAVE TO DATABASE (Teammate's Logic Integration) ---
+        saved_to_db = False
         try:
             logger.info(f"💾 Saving analysis to Database...")
             
@@ -92,6 +93,7 @@ async def analyze(
             
             db.add(new_audit)
             db.commit()
+            saved_to_db = True
             db.refresh(new_audit)
             logger.info("✅ Database Save Successful")
             
@@ -125,7 +127,7 @@ async def analyze(
             "audit": {
                 "doc_id": request_id,
                 "verdict": rules_output["verdict"],
-                "saved_to_db": True
+                "saved_to_db": saved_to_db
             }
         }
 

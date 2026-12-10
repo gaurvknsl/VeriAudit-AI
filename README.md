@@ -53,4 +53,16 @@ VeriAudit uses a **"Compound AI System"** architecture to combine mathematical p
 | **AI Agent** | **Node.js + Google Gemini/Backboard** | Unstructured document understanding & OCR |
 | **Database** | **SQLite / SQLAlchemy** | Audit logs and user history storage |
 
+## Local CSV smoke test
 
+From the repository root, use a Python environment with the dependencies in
+`requirements.txt` and `httpx` installed, then run:
+
+```sh
+python -m unittest -v qa.check_structured_upload
+```
+
+This sends a generated CSV through the `/analyze` route using FastAPI's
+in-process test client. It checks the parsed amount, report, and database-save
+status both when the simulated commit succeeds and when it fails. It does not
+need credentials, a running backend, a database, or an external AI service.
