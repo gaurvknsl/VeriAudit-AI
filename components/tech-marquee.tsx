@@ -30,12 +30,12 @@ function MarqueeItem({ name }: { name: string }) {
         }}
         onMouseEnter={(e) => {
           const el = e.currentTarget
-          el.style.WebkitTextStroke = "0px"
+          el.style.webkitTextStroke = "0px"
           el.style.color = "#00ffaa"
         }}
         onMouseLeave={(e) => {
           const el = e.currentTarget
-          el.style.WebkitTextStroke = "1px hsl(215, 20%, 25%)"
+          el.style.webkitTextStroke = "1px hsl(215, 20%, 25%)"
           el.style.color = "transparent"
         }}
       >
