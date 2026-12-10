@@ -53,6 +53,24 @@ VeriAudit uses a **"Compound AI System"** architecture to combine mathematical p
 | **AI Agent** | **Node.js + Google Gemini/Backboard** | Unstructured document understanding & OCR |
 | **Database** | **SQLite / SQLAlchemy** | Audit logs and user history storage |
 
+## Local SQLite setup
+
+From the repository root, create and activate a virtual environment, then run:
+
+```sh
+python -m pip install -r requirements.txt
+python -m spacy download en_core_web_lg
+python init_tables.py --db .venv/veriaudit-local.sqlite3
+export DATABASE_URL="sqlite:///./.venv/veriaudit-local.sqlite3"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+If you use PowerShell, set the variable with
+`$env:DATABASE_URL = "sqlite:///./.venv/veriaudit-local.sqlite3"`.
+The database directory must already exist. The initializer uses only the path
+you give it and adds missing tables; it does not migrate existing schemas or
+disable authentication. Use synthetic records for local checks.
+
 ## Local CSV smoke test
 
 From the repository root, activate a Python virtual environment (tested with
@@ -60,7 +78,7 @@ Python 3.12) and install the backend dependencies and test client:
 
 ```sh
 python -m pip install -r requirements.txt httpx
-python -m unittest -v qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions
+python -m unittest -v qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions qa.check_sqlite_init
 ```
 
 The tests use synthetic data only. To initialize the real API's local PII

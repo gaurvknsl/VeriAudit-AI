@@ -1,48 +1,71 @@
+"""Create missing VeriAudit tables in an explicitly chosen local SQLite file."""
 
-import sqlite3
-import os
+import argparse
+from pathlib import Path
 
-DB_PATH = "c:\\Hackathon\\devsoc\\Backend\\veriaudit.db"
+from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine, URL
 
-def init_tables():
-    try:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
+from app.models.audit import AuditLog
 
-        # Create users table
-        print("Creating users table...")
-        cursor.execute("""
+
+def initialize_schema(engine: Engine) -> None:
+    """Add missing tables and indexes; never migrate or remove existing data."""
+    if engine.dialect.name != "sqlite":
+        raise ValueError("This initializer only supports SQLite.")
+
+    with engine.begin() as connection:
+        # Python's SQLite driver may otherwise autocommit individual DDL statements.
+        connection.exec_driver_sql("BEGIN")
+        connection.exec_driver_sql("""
             CREATE TABLE IF NOT EXISTS users (
                 id TEXT PRIMARY KEY,
                 email TEXT UNIQUE NOT NULL,
                 oauth_provider TEXT NOT NULL,
                 provider_user_id TEXT NOT NULL
-            );
+            )
         """)
-
-        # Create sessions table
-        print("Creating sessions table...")
-        cursor.execute("""
+        connection.exec_driver_sql("""
             CREATE TABLE IF NOT EXISTS sessions (
                 session_id TEXT PRIMARY KEY,
-                user_id TEXT NOT NULL,
-                expires_at DATETIME NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users (id)
-            );
+                user_id TEXT NOT NULL REFERENCES users(id),
+                expires_at DATETIME NOT NULL
+            )
         """)
-        
-        # Create analysis_results table (inferred from previous error logs about missing table)
-        # This one might be needed for analysis results storage if that's also using raw SQL or if there's a model I missed.
-        # But wait, looking back at logs: "Database Save Failed: ... connection refused" from earlier.
-        # This was in `app.api.endpoints`. Let me check if there is an analysis model or table there.
-        # I'll stick to users/sessions for now as requested by user.
+        AuditLog.__table__.create(connection, checkfirst=True)
 
-        conn.commit()
-        conn.close()
-        print("✅ Tables created successfully.")
 
-    except Exception as e:
-        print(f"❌ An error occurred: {e}")
+def initialize_sqlite(database: str) -> Path:
+    if "://" in database or database.startswith("file:"):
+        raise ValueError("Pass a local SQLite file path, not a database URL.")
+    path = Path(database).expanduser()
+    if path.suffix.lower() not in {".db", ".sqlite", ".sqlite3"}:
+        raise ValueError("SQLite file must end in .db, .sqlite, or .sqlite3.")
+    path = path.resolve()
+    if not path.parent.is_dir():
+        raise ValueError("The database file's parent directory must already exist.")
+    if path.exists() and not path.is_file():
+        raise ValueError("The database path must be a regular file.")
+
+    # Use an explicit local URL, never the app's configured DATABASE_URL.
+    engine = create_engine(URL.create("sqlite", database=str(path)))
+    try:
+        initialize_schema(engine)
+    finally:
+        engine.dispose()
+    return path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", required=True, help="Local SQLite file to initialize")
+    args = parser.parse_args()
+    try:
+        path = initialize_sqlite(args.db)
+    except ValueError as error:
+        parser.error(str(error))
+    print(f"Local SQLite tables ready: {path}")
+
 
 if __name__ == "__main__":
-    init_tables()
+    main()

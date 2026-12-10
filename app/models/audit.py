@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Float, DateTime, JSON
 from sqlalchemy.sql import func
-from ..database import Base
+from ..db_base import Base
 
 class AuditLog(Base):
     __tablename__ = "audit_logs"
