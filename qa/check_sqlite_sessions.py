@@ -1,5 +1,4 @@
 import unittest
-from unittest.mock import patch
 
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
@@ -44,12 +43,11 @@ class SQLiteSessionsTests(unittest.TestCase):
         def session(user=Depends(get_current_user)):
             return {"email": user.email}
 
-        with patch.dict("os.environ", {"DEMO_MODE": "false"}):
-            with TestClient(app, raise_server_exceptions=False) as client:
-                self.assertEqual(client.get("/session").status_code, 401)
-                client.cookies.set("session_id", "future")
-                valid = client.get("/session")
-                self.assertEqual(valid.status_code, 200)
-                self.assertEqual(valid.json(), {"email": "fixture@example.test"})
-                client.cookies.set("session_id", "past")
-                self.assertEqual(client.get("/session").status_code, 401)
+        with TestClient(app, raise_server_exceptions=False) as client:
+            self.assertEqual(client.get("/session").status_code, 401)
+            client.cookies.set("session_id", "future")
+            valid = client.get("/session")
+            self.assertEqual(valid.status_code, 200)
+            self.assertEqual(valid.json(), {"email": "fixture@example.test"})
+            client.cookies.set("session_id", "past")
+            self.assertEqual(client.get("/session").status_code, 401)

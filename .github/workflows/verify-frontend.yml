@@ -11,7 +11,6 @@ jobs:
     timeout-minutes: 12
     env:
       NEXT_TELEMETRY_DISABLED: '1'
-      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -39,6 +38,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/veriaudit-browser"
           python="$RUNNER_TEMP/veriaudit-browser/bin/python"
-          "$python" -m pip install -r requirements.txt playwright==1.60.0
+          "$python" -m pip install -r requirements.txt playwright==1.60.0 httpx
           "$python" -m spacy download en_core_web_lg
+          "$python" -m unittest -v qa.check_google_oauth qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions qa.check_sqlite_init
           "$python" -m qa.check_browser_upload

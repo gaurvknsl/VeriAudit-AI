@@ -36,8 +36,6 @@ interface AnalysisResult {
   }
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-
 export default function VeriAuditHomePage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [lendeeName, setLendeeName] = useState("")
@@ -64,11 +62,16 @@ export default function VeriAuditHomePage() {
       const formData = new FormData()
       formData.append("file1", selectedFile)
 
-      const response = await fetch(`${API_BASE_URL}/analyze`, {
+      const response = await fetch("/api/analyze", {
         method: "POST",
         body: formData,
         credentials: "include",
       })
+
+      if (response.status === 401) {
+        window.location.href = "/auth?next=%2Fhome"
+        return
+      }
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({ detail: "Analysis failed" }))
@@ -99,8 +102,16 @@ export default function VeriAuditHomePage() {
   }
 
   const handleSignOut = async () => {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => null)
-    window.location.href = "/auth"
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST", credentials: "include" })
+      if (response.ok) {
+        window.location.href = "/auth"
+        return
+      }
+    } catch {
+      // The server has not confirmed session revocation yet.
+    }
+    setError("Sign-out could not be confirmed. Please try again.")
   }
 
   return (

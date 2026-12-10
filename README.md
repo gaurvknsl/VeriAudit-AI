@@ -62,7 +62,7 @@ python -m pip install -r requirements.txt
 python -m spacy download en_core_web_lg
 python init_tables.py --db .venv/veriaudit-local.sqlite3
 export DATABASE_URL="sqlite:///./.venv/veriaudit-local.sqlite3"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 If you use PowerShell, set the variable with
@@ -70,6 +70,20 @@ If you use PowerShell, set the variable with
 The database directory must already exist. The initializer uses only the path
 you give it and adds missing tables; it does not migrate existing schemas or
 disable authentication. Use synthetic records for local checks.
+
+## Local sign-in
+
+FastAPI owns the session used by the site and the upload API. In Google Cloud
+Console, configure a Web application OAuth client with
+`http://localhost:3000/api/auth/google/callback` as an authorized redirect URI.
+On FastAPI, set the Google client ID and secret, plus
+`APP_URL=http://localhost:3000`. Set the same `APP_URL` in Next, set its
+server-side `BACKEND_URL=http://127.0.0.1:8000`, and run `npm ci && npm run dev`.
+Open `http://localhost:3000` (use that exact origin). In a hosted setup use an
+HTTPS `APP_URL` and a trusted backend URL; do not expose OAuth secrets to the
+browser. Uploads now go to Next at `/api/analyze`, not a public client-side API
+URL. Prototype email login and registration did not provide a verified
+identity and are no longer offered. Do not use production data for testing.
 
 ## Local CSV smoke test
 
@@ -81,7 +95,7 @@ Python 3.12) and install the backend dependencies and test client:
 
 ```sh
 python -m pip install -r requirements.txt httpx
-python -m unittest -v qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions qa.check_sqlite_init
+python -m unittest -v qa.check_google_oauth qa.check_csv_service qa.check_structured_upload qa.check_sqlite_sessions qa.check_sqlite_init
 ```
 
 The tests use synthetic data only. To initialize the real API's local PII
@@ -102,14 +116,16 @@ the frontend for the local API, then run the smoke test:
 
 ```sh
 npm ci
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run build
+npm run build
 python -m pip install playwright==1.60.0
 python -m qa.check_browser_upload
 ```
 
 The test starts both servers on loopback and shuts them down afterward. It
-downloads the sample, uploads it through the real UI, checks that the financial
-report appears, and confirms the report ID in a temporary SQLite and JSON audit.
-The browser registers a synthetic account and the API uses a fixture session in
-its temporary database. The real sign-in-to-backend handoff, Google sign-in, and
-AI analysis of unstructured files are not covered.
+simulates Google consent and the verified provider response in the test process,
+then exercises the real callback, persisted session, browser upload, report,
+and sign-out. It checks the report ID in temporary SQLite and the JSON audit,
+and checks that the server revoked the session. No session is inserted by the
+test, and no credentials or external AI are required. To exercise the same
+local HTTP flow without installed Chrome, run
+`python -m qa.check_browser_upload --http-only`. Neither mode contacts Google.
