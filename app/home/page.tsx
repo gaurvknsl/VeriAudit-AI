@@ -152,6 +152,18 @@ export default function VeriAuditHomePage() {
                 />
               </label>
 
+              <p className="text-sm text-[#5a6d9d]">
+                Just trying it out?{" "}
+                <a
+                  href="/samples/veriaudit-demo.csv"
+                  download
+                  className="font-medium text-[#2555e9] underline underline-offset-2"
+                >
+                  Download a synthetic sample CSV
+                </a>
+                . It contains no real financial data.
+              </p>
+
               <button
                 type="submit"
                 disabled={!selectedFile || isProcessing}

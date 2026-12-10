@@ -21,3 +21,14 @@ class StructuredCSVParsingTests(unittest.TestCase):
                     self.assertEqual(result["line_items"][0]["amount"], 250.0)
                     self.assertEqual(result["line_items"][0]["type"], "CREDIT")
                     self.assertEqual(result["financials"]["total_amount"], 250.0)
+
+    def test_downloadable_sample_parses(self):
+        sample = Path(__file__).resolve().parents[1] / "public/samples/veriaudit-demo.csv"
+        result = csv_service.parse_structured_file(str(sample))
+
+        self.assertNotIn("error", result)
+        self.assertEqual(
+            [(row["type"], row["amount"]) for row in result["line_items"]],
+            [("CREDIT", 1000.0), ("DEBIT", 125.5)],
+        )
+        self.assertEqual(result["financials"]["total_amount"], 874.5)
