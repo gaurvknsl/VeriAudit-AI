@@ -20,9 +20,11 @@ def clean_amount(val):
 def parse_structured_file(file_path: str):
     logger.info(f"📂 Parsing Structured File: {os.path.basename(file_path)}")
     
+    is_csv = file_path.lower().endswith(".csv")
+
     try:
         # 1. Read the file (Handle Excel vs CSV)
-        if file_path.endswith(".csv"):
+        if is_csv:
             # Try reading with default settings
             df = pd.read_csv(file_path)
         else:
@@ -54,7 +56,7 @@ def parse_structured_file(file_path: str):
         
         # Reload file with correct header
         if header_row_idx != -1:
-            if file_path.endswith(".csv"):
+            if is_csv:
                 df = pd.read_csv(file_path, header=header_row_idx+1)
             else:
                 df = pd.read_excel(file_path, header=header_row_idx+1)
