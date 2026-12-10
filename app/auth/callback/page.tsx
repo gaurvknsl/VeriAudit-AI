@@ -2,11 +2,19 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 
 type CallbackStatus = "loading" | "success" | "error"
 
 export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={<main role="status">Finalizing authentication...</main>}>
+      <AuthCallback />
+    </Suspense>
+  )
+}
+
+function AuthCallback() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [status, setStatus] = useState<CallbackStatus>("loading")
